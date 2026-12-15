@@ -216,7 +216,7 @@ function ProjectCard({ p }) {
               <span
                 className="tech-tag"
                 key={t}
-                style={{ color, borderColor: `${color}66`, background: `${color}1a` }}
+                style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
               >
                 {t}
               </span>
@@ -293,7 +293,7 @@ function LibraryPage({ onHome }) {
                     <span
                       className="tech-tag"
                       key={t}
-                      style={{ color, borderColor: `${color}66`, background: `${color}1a` }}
+                      style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
                     >
                       {t}
                     </span>
@@ -393,10 +393,13 @@ export default function PersonalWebsite() {
           --accent: #9d8cdb;
           --accent-dim: #6f63a0;
           --nav-bg: rgba(15, 13, 20, 0.9);
+          --dot: rgba(255, 255, 255, 0.85);
+          --dot-size: 1.5px;
+          --dot-gap: 22px;
         }
 
         :root[data-theme="light"] {
-          --bg: #f7f5fb;
+          --bg: #ffffff;
           --bg-raised: #ffffff;
           --ink: #1c1826;
           --ink-dim: #6e6578;
@@ -404,13 +407,18 @@ export default function PersonalWebsite() {
           --line-bright: #cfc7de;
           --accent: #7c4dd9;
           --accent-dim: #9c85cf;
-          --nav-bg: rgba(247, 245, 251, 0.9);
+          --nav-bg: rgba(255, 255, 255, 0.9);
+          --dot: rgba(0, 0, 0, 0.75);
         }
 
         html, body { background: var(--bg); }
         .site * { box-sizing: border-box; }
         .site {
-          background: var(--bg);
+          background-color: var(--bg);
+          background-image: radial-gradient(circle, var(--dot) var(--dot-size), transparent calc(var(--dot-size) + 0.5px));
+          background-size: var(--dot-gap) var(--dot-gap);
+          background-position: center top;
+          background-attachment: fixed;
           color: var(--ink);
           font-family: 'Manrope', -apple-system, sans-serif;
           line-height: 1.55;
