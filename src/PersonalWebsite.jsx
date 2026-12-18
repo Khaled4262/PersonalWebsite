@@ -2,13 +2,12 @@
  * Personal website — Kevin (Khaled)
  * ----------------------------------------------------------------
  * Single-page React component. Sections: Hero / Work / Projects / Contact.
- * Nav buttons smooth-scroll to each section (no routing, no page reload).
  *
  * TO EDIT CONTENT:
- *   - WORK      -> array below, one entry per job
+ *   - WORK      -> object below, current and previous jobs
  *   - PROJECTS  -> array below, one entry per project
  *   - Hero name/tagline -> in the <Hero /> component
- *   - Contact emails/links -> in the <Contact /> component
+ *   - Contact email/links -> EMAIL, GITHUB_URL, LINKEDIN_URL, CHESS_URL below
  *
  * TO ADD YOUR ASSETS:
  *   - Photo: drop a file at /public/profile.jpg (circle crop is automatic).
@@ -33,14 +32,32 @@ function Github({ size = 20 }) {
   );
 }
 
-// ---- Content -------------------------------------------------------
-const NAV = [
-  { id: "hero", label: "Me" },
-  { id: "work", label: "Work" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
-];
+function Linkedin({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
 
+function Gmail({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
+      <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z" />
+    </svg>
+  );
+}
+
+// A chess pawn, for the Chess.com profile link.
+function ChessPawn({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
+      <path d="M12 1.5a4 4 0 0 0-2.4 7.2H8.2a1.2 1.2 0 0 0 0 2.4h1.5c-.1 2.9-.9 5.4-3 7.4h10.6c-2.1-2-2.9-4.5-3-7.4h1.5a1.2 1.2 0 0 0 0-2.4h-1.4A4 4 0 0 0 12 1.5zM5.5 20a1.2 1.2 0 0 0-1.2 1.2v.1c0 .7.5 1.2 1.2 1.2h13a1.2 1.2 0 0 0 1.2-1.2v-.1a1.2 1.2 0 0 0-1.2-1.2z" />
+    </svg>
+  );
+}
+
+// ---- Content -------------------------------------------------------
 const TECH_COLORS = {
   "Machine Learing": "#0ba160",
   "Python": "#6fa8dc",
@@ -55,43 +72,23 @@ const TECH_COLORS = {
   "Browser Extension": "#e08a8a",
 };
 
-const STATUS_COLORS = {
-  "Complete": "#00ff91",
-  "In progress": "#a10b0b",
+// logo: an image in /public/logos, or null to show the initials instead.
+// fill: the logo is a full square and should cover the whole tile.
+const WORK = {
+  current: [
+    { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: "/logos/chick-pick.png", fill: true, role: "Machine Learning Engineer" },
+  ],
+  previous: [
+    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", role: "Discrete Structures Teaching Assistant" },
+    { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: "/logos/german-center.png", role: "Software Engineer" },
+  ],
 };
-
-const WORK = [
-  {
-    id: "german-service-center",
-    name: "German Service Center",
-    role: "Software Engineering Intern",
-    dates: "July 2025 - August 2025",
-    bullets: [
-      "Built an automated invoice estimation workflow with manager approval and auto-email to customers.",
-      "Created a part-sourcing algorithm to estimate procurement timelines and find optimal vendors.",
-      "Wrote Python scripts for daily database checkups and operational metrics.",
-      "Documented system architecture for non-technical stakeholders.",
-    ],
-  },
-  {
-    id: "discrete-structures-ta",
-    name: "University of New Brunswick",
-    role: "Discrete Structures Teaching Assistant",
-    dates: "January 2025 - April 2025",
-    bullets: [
-      "Personally nominated by Professor Connor Wilson to serve as his teaching assistant.",
-      "Graded weekly assignments for 40-50 students with a focus on accuracy and consistency.",
-      "Delivered feedback efficiently on a weekly turnaround with zero negative feedback from students.",
-    ],
-  },
-];
 
 const PROJECTS = [
   {
     id: "nadtfe",
     name: "NADTFE",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
-    status: "Complete",
     summary:
       "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
     tech: ["Machine Learing", "Python", "Docker", "AWS"],
@@ -101,7 +98,6 @@ const PROJECTS = [
     id: "githealth",
     name: "GitHealth",
     full: "GitHub-style habit tracker with streaks and a browser extension",
-    status: "Complete",
     summary:
       "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
     tech: ["React", "JavaScript", "Browser Extension"],
@@ -111,7 +107,6 @@ const PROJECTS = [
     id: "gradevault",
     name: "GradeVault",
     full: "Secure grading platform.",
-    status: "Complete",
     summary:
       "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
     tech: ["React", "RBAC", "Session security"],
@@ -121,7 +116,6 @@ const PROJECTS = [
     id: "securedropvault",
     name: "SecureDropVault",
     full: "Encrypted file-drop tool",
-    status: "Complete",
     summary:
       "A file vault built for an academic project. Every drop is sealed with AES-256-CBC and checked against SHA-256 for tampering, including simulated tamper attacks to test the seals.",
     tech: ["Python", "AES-256-CBC", "SHA-256"],
@@ -129,7 +123,9 @@ const PROJECTS = [
   },
 ];
 
-const EMAILS = ["khaledtamimi1995.2@gmail.com", "khaled.altamimi@unb.ca"];
+const EMAIL = "khaledtamimi1995.2@gmail.com";
+const CHESS_URL = "https://www.chess.com/member/jblxtreme";
+const LINKEDIN_URL = "https://www.linkedin.com/in/khaled-al-tamimi-837416374/";
 const GITHUB_URL = "https://github.com/Khaled4262";
 const RESUME_URL = "/resume.pdf"; // replace with your actual file in /public
 
@@ -172,32 +168,42 @@ function Hero() {
   );
 }
 
+function CompanyLogo({ job }) {
+  const [errored, setErrored] = useState(false);
+  return (
+    <span className={`company-logo${job.fill ? " fill" : ""}`} title={job.company}>
+      {job.logo && !errored ? (
+        <img src={job.logo} alt={job.company} onError={() => setErrored(true)} />
+      ) : (
+        <span className="company-initials" role="img" aria-label={job.company}>{job.initials}</span>
+      )}
+    </span>
+  );
+}
+
+function JobList({ label, jobs }) {
+  return (
+    <div className="job-group">
+      <div className="job-label">{label}</div>
+      <ul className="job-list">
+        {jobs.map((j) => (
+          <li className="job" key={j.id}>
+            <CompanyLogo job={j} />
+            <span className="job-role">{j.role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Work() {
   return (
-    <section id="work">
-      <div className="section-head">
-        <h2>Work</h2>
+    <section id="work" aria-label="Work">
+      <div className="work-card">
+        <JobList label="Currently" jobs={WORK.current} />
+        <JobList label="Previously" jobs={WORK.previous} />
       </div>
-      {WORK.map((w) => (
-        <div className="work-row" key={w.id}>
-          <div className="work-header">
-            <div className="work-name">{w.role}</div>
-          </div>
-          <div className="role-header-with-date">
-            <div className="work-meta">{w.name}</div>
-            <div className="work-dates">{w.dates}</div>
-          </div>
-          {w.bullets && w.bullets.length ? (
-            <ul className="work-bullets">
-              {w.bullets.map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="work-placeholder">Add role, dates, and a short description here.</p>
-          )}
-        </div>
-      ))}
     </section>
   );
 }
@@ -248,9 +254,6 @@ function ProjectCard({ p, open, onToggle }) {
         >
           <span className="project-name">{p.name}</span>
           <span className="project-full">{p.full}</span>
-          <span className="project-status" style={{ color: STATUS_COLORS[p.status] || "var(--ink-dim)" }}>
-            {p.status}
-          </span>
         </button>
         <div className="project-card-body" id={bodyId} role="region" aria-labelledby={headId} inert={!open}>
           <div className="project-card-body-inner">
@@ -370,7 +373,7 @@ function HoldToDownload({ href, children }) {
     >
       <span className="hold-fill" aria-hidden="true" />
       {state === "done" ? <Check size={18} /> : <Download size={18} />}
-      <span>{state === "hint" ? "Hold to download" : state === "done" ? "Downloading" : children}</span>
+      <span className="hold-label">{state === "hint" ? "Hold to download" : state === "done" ? "Downloading" : children}</span>
       <span id="resume-hold-hint" className="visually-hidden">
         Press and hold to download
       </span>
@@ -378,34 +381,24 @@ function HoldToDownload({ href, children }) {
   );
 }
 
-// Hick's law: one obvious main action (Resume), one secondary (GitHub),
-// and the email addresses as a quieter line underneath.
+// Everything in one row: the main action (Resume), then LinkedIn, GitHub, email and Chess.com.
 function Contact() {
   return (
-    <section id="contact">
-      <div className="section-head">
-        <h2>Contact</h2>
-      </div>
+    <section id="contact" aria-label="Contact">
       <div className="contact-actions">
         <HoldToDownload href={RESUME_URL}>Resume</HoldToDownload>
-        <a
-          className="icon-link"
-          href={GITHUB_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-          data-magnetic="0.35"
-        >
+        <a className="icon-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-magnetic="0.35">
+          <Linkedin size={21} />
+        </a>
+        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-magnetic="0.35">
           <Github size={22} />
         </a>
-      </div>
-      <div className="contact-emails">
-        {EMAILS.map((email) => (
-          <a className="email-link" href={`mailto:${email}`} key={email}>
-            <span className="email-icon" aria-hidden="true">✉</span>
-            {email}
-          </a>
-        ))}
+        <a className="icon-link" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`} title={EMAIL} data-magnetic="0.35">
+          <Gmail size={22} />
+        </a>
+        <a className="icon-link" href={CHESS_URL} target="_blank" rel="noopener noreferrer" aria-label="Chess.com" data-magnetic="0.35">
+          <ChessPawn size={24} />
+        </a>
       </div>
     </section>
   );
@@ -577,8 +570,6 @@ function useMagnetic() {
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState("dark");
   const contentRef = useRef(null);
   useRubberBand(contentRef);
@@ -588,53 +579,23 @@ export default function PersonalWebsite() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const goTo = (id) => {
-    setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <div className="site">
-      <nav className={`nav${scrolled ? " scrolled" : ""}`}>
-        <div className="nav-links">
-          {NAV.map((n) => (
-            <button key={n.id} onClick={() => goTo(n.id)} data-magnetic="0.25">{n.label}</button>
-          ))}
-        </div>
-        <button
-          className="theme-toggle"
-          data-magnetic="0.35"
-          onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
-        </button>
-        <button className="nav-toggle" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">
-          ☰
-        </button>
-      </nav>
-      {menuOpen && (
-        <div className="nav-mobile">
-          {NAV.map((n) => (
-            <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
-          ))}
-        </div>
-      )}
+      <button
+        className="theme-toggle"
+        data-magnetic="0.35"
+        onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      >
+        {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
+      </button>
 
-      {/* Everything below the nav; this is what stretches on overscroll. */}
+      {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
         <Hero />
         <Work />
         <Projects />
         <Contact />
-
-        <footer>Al Tamimi Enterprises</footer>
       </main>
     </div>
   );
