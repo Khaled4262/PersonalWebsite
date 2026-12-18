@@ -1,0 +1,29 @@
+# Khaled Al Tamimi
+
+> Computer Science student at UNB, specializing in Machine Learning and Cybersecurity. Machine Learning Engineer at Chick Pick. BCS '28, University of New Brunswick.
+
+This file is the plain-text version of https://khaled-al-tamimi.vercel.app for language models and anyone else who would rather not parse a web page.
+
+## Experience
+
+- Chick Pick: Machine Learning Engineer. Present. https://chickpick.co
+- University of New Brunswick: Discrete Structures Teaching Assistant. https://www.unb.ca
+- German Service Center: Software Engineer.
+- University of New Brunswick: Computer science (BCS '28). https://www.unb.ca
+
+## Projects
+
+- [NADTFE](https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine): Network Anomaly Detection & Threat Forecasting Engine. A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React and Docker, deployed on AWS EC2 with automated CI/CD pipelines.
+- [githealth](https://github.com/Khaled4262/githealth): A GitHub-style contribution graph for daily health habits. Click a square to lock in the day, build streaks and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.
+- [gitwall](https://github.com/Khaled4262/gitwall): A free live wallpaper player for Windows 10 and 11. Plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor; shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery. Written in Rust with wgpu and WebView2.
+- [GradeVault](https://github.com/Khaled4262/grade-management-app): A secure grading platform. A React frontend built around CWE-mapped controls: brute-force lockout, role-based access and session timeout.
+- [Everything else](https://github.com/Khaled4262?tab=repositories&type=source)
+
+## Elsewhere
+
+- [GitHub](https://github.com/Khaled4262)
+- [LinkedIn](https://www.linkedin.com/in/khaled-al-tamimi-837416374/)
+- [Chess.com](https://www.chess.com/member/jblxtreme)
+- [Resume](https://khaled-al-tamimi.vercel.app/resume.pdf)
+- [This site's code](https://github.com/Khaled4262/PersonalWebsite)
+- Email: khaledtamimi1995.2@gmail.com

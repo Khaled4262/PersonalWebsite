@@ -460,16 +460,31 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 
 .contact-actions > * { flex: none; }
-/* Keep the six contact buttons on one line on small phones. */
-@media (max-width: 420px) {
-  .contact-actions { gap: 6px; }
-  .contact-actions .icon-link { min-width: 44px; min-height: 44px; padding: 0; }
-  .site .contact-actions .resume-link { min-height: 48px; padding: 0 13px; font-size: 14px; }
-}
-/* Too narrow for the Resume label too: it becomes an icon button like the rest. */
-@media (max-width: 379px) {
-  .site .contact-actions .resume-link { padding: 0; min-width: 48px; }
-  .hold-btn.is-idle .hold-label, .hold-btn.is-holding .hold-label { display: none; }
+/* Keep the seven contact buttons on one line on phones: Resume becomes an
+   icon button like the rest, and every button shrinks to fit the row (never
+   larger than 44px). */
+@media (max-width: 480px) {
+  .contact-actions { gap: 5px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 6 * 5px) / 7)); }
+  .contact-actions .icon-link,
+  .site .contact-actions .resume-link { width: var(--btn); height: var(--btn); min-width: 0; min-height: 0; padding: 0; }
+  .hold-btn .hold-label { display: none; }
+  /* A quick tap still says "Hold to download", as a small bubble above the
+     icon (the button stops clipping so the bubble can stick out). */
+  .site .contact-actions .hold-btn { overflow: visible; }
+  .hold-btn .hold-fill { border-radius: inherit; }
+  .hold-btn.is-hint .hold-label, .hold-btn.is-done .hold-label {
+    display: block;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
 }
 
 @media (max-width: 700px) {
