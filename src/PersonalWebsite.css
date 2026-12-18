@@ -444,3 +444,40 @@ footer {
   .hero { flex-direction: column; align-items: flex-start; text-align: left; }
   .project-grid { grid-template-columns: 1fr; }
 }
+
+/* Signature: each stroke is drawn by animating its dash offset. pathLength="1"
+   on every path means a dash of 1 always equals the whole stroke. */
+.signature {
+  display: block;
+  width: min(300px, 70vw);
+  height: auto;
+  margin-top: 18px;
+  color: var(--ink);
+  overflow: visible;
+}
+.signature path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: sig-draw;
+  animation-timing-function: cubic-bezier(.45,.05,.55,.95);
+  animation-fill-mode: forwards;
+}
+@keyframes sig-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .signature path { animation: none; stroke-dashoffset: 0; }
+}
+.sig-s1 { animation-duration: 0.08s; animation-delay: 0.30s; }
+.sig-s2 { animation-duration: 0.83s; animation-delay: 0.46s; }
+.sig-s3 { animation-duration: 0.19s; animation-delay: 1.37s; }
+.sig-s4 { animation-duration: 0.08s; animation-delay: 1.64s; }
+.sig-s5 { animation-duration: 0.10s; animation-delay: 1.80s; }
+.sig-s6 { animation-duration: 0.11s; animation-delay: 1.98s; }
+.sig-s7 { animation-duration: 0.08s; animation-delay: 2.17s; }
+.sig-s8 { animation-duration: 0.43s; animation-delay: 2.33s; }
+.sig-s9 { animation-duration: 0.08s; animation-delay: 2.85s; }
+.sig-s10 { animation-duration: 0.08s; animation-delay: 3.03s; }

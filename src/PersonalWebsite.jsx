@@ -23,6 +23,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Download, Check, Sun, Moon } from "lucide-react";
 import "./PersonalWebsite.css";
+import Signature from "./Signature.jsx";
 
 function Github({ size = 20 }) {
   return (
@@ -163,6 +164,7 @@ function Hero() {
           <span>Fredericton, NB</span>
           <span>BCS '27, UNB</span>
         </div>
+        <Signature />
       </div>
     </section>
   );
