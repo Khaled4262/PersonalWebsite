@@ -20,7 +20,7 @@
  * of PersonalWebsite.css — change a variable once, it updates everywhere.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Download, Sun, Moon } from "lucide-react";
 import "./PersonalWebsite.css";
 
@@ -321,12 +321,122 @@ function Contact() {
   );
 }
 
+// ---- Rubber-band overscroll ------------------------------------------
+// Scrolling past the top or bottom pulls the page content a little way
+// with growing resistance, then springs it back when you let go. Works
+// with mouse wheels, trackpads (including momentum) and touch. Turned off
+// when the visitor has asked for reduced motion.
+
+const BAND_MAX = 72; // furthest the content can be pulled, in px
+const BAND_SOFTNESS = 240; // higher = takes more scrolling to reach BAND_MAX
+const BAND_RELEASE_MS = 140; // wheel idle time that counts as "let go"
+
+function useRubberBand(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let detach = () => {};
+
+    const attach = () => {
+      let pull = 0; // raw distance pulled past the edge; + at the top, - at the bottom
+      let releaseTimer = 0;
+      let touchY = null;
+
+      const atTop = () => window.scrollY <= 0;
+      const atBottom = () =>
+        Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+
+      const render = () => {
+        const sign = Math.sign(pull);
+        const eased = BAND_MAX * (1 - Math.exp(-Math.abs(pull) / BAND_SOFTNESS));
+        el.style.transition = "none";
+        el.style.transform = pull ? `translate3d(0, ${sign * eased}px, 0)` : "";
+      };
+
+      const release = () => {
+        clearTimeout(releaseTimer);
+        if (!pull) return;
+        pull = 0;
+        el.style.transition = "transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)";
+        el.style.transform = "";
+      };
+
+      // Add a scroll delta (in px, + = toward the top edge) while sitting at an edge.
+      const stretch = (delta) => {
+        if (pull > 0 || (pull === 0 && delta > 0 && atTop())) {
+          pull = Math.max(0, pull + delta);
+        } else if (pull < 0 || (pull === 0 && delta < 0 && atBottom())) {
+          pull = Math.min(0, pull + delta);
+        } else {
+          return false;
+        }
+        render();
+        return true;
+      };
+
+      const onWheel = (e) => {
+        if (e.ctrlKey) return; // pinch-zoom on trackpads
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+        if (!stretch(-e.deltaY * unit)) return;
+        clearTimeout(releaseTimer);
+        releaseTimer = setTimeout(release, BAND_RELEASE_MS);
+      };
+
+      const onTouchStart = (e) => {
+        touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      };
+      const onTouchMove = (e) => {
+        if (touchY === null || e.touches.length !== 1) return;
+        const y = e.touches[0].clientY;
+        stretch(y - touchY);
+        touchY = y;
+      };
+      const onTouchEnd = () => {
+        touchY = null;
+        release();
+      };
+
+      window.addEventListener("wheel", onWheel, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onTouchEnd);
+      window.addEventListener("touchcancel", onTouchEnd);
+
+      detach = () => {
+        clearTimeout(releaseTimer);
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchcancel", onTouchEnd);
+        el.style.transition = "";
+        el.style.transform = "";
+        detach = () => {};
+      };
+    };
+
+    const sync = () => {
+      detach();
+      if (!motion.matches) attach();
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      detach();
+    };
+  }, [ref]);
+}
+
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState("dark");
+  const contentRef = useRef(null);
+  useRubberBand(contentRef);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -370,12 +480,15 @@ export default function PersonalWebsite() {
         </div>
       )}
 
-      <Hero />
-      <Work />
-      <Projects />
-      <Contact />
+      {/* Everything below the nav; this is what stretches on overscroll. */}
+      <main className="stretch" ref={contentRef}>
+        <Hero />
+        <Work />
+        <Projects />
+        <Contact />
 
-      <footer>Al Tamimi Enterprises</footer>
+        <footer>Al Tamimi Enterprises</footer>
+      </main>
     </div>
   );
 }
