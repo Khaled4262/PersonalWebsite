@@ -171,14 +171,93 @@ function PhotoCircle() {
   );
 }
 
+// ---- Barcode ------------------------------------------------------------
+// A real Code 128 (set B) barcode, so a phone scanner reads it back as text.
+// Each pattern is 11 modules: 1 = bar, 0 = space.
+const CODE128 = [
+  "11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100",
+  "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100",
+  "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110",
+  "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110",
+  "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010",
+  "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110",
+  "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010",
+  "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110",
+  "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110",
+  "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010",
+  "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000",
+  "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000",
+  "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010",
+  "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100",
+  "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110",
+  "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000",
+  "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110",
+  "11110101110", "11010000100", "11010010000", "11010011100",
+];
+
+function code128Modules(text) {
+  const values = [104, ...[...text].map((ch) => ch.charCodeAt(0) - 32)]; // 104 = Start B
+  const check = values.reduce((sum, v, i) => sum + v * (i || 1), 0) % 103;
+  return [...values, check].map((v) => CODE128[v]).join("") + "1100011101011"; // + Stop
+}
+
+function Barcode({ text }) {
+  const modules = code128Modules(text);
+  const bars = [];
+  for (let i = 0; i < modules.length; i++) {
+    if (modules[i] !== "1") continue;
+    let w = 1;
+    while (modules[i + w] === "1") w++;
+    bars.push(<rect key={i} x={i + 10} y="0" width={w} height="60" />);
+    i += w - 1;
+  }
+  // 10 modules of quiet zone on each side, so scanners find the edges.
+  return (
+    <svg className="barcode" viewBox={`0 0 ${modules.length + 20} 60`} preserveAspectRatio="none" role="img" aria-label={`Barcode: ${text}`}>
+      {bars}
+    </svg>
+  );
+}
+
+const BADGE_TEXT = "KHALED AL TAMIMI";
+
 // ---- Sections ---------------------------------------------------------
 
+// The identity card flips over to an ID-badge back with a barcode. Double-click
+// it (or double-tap on a phone), or use the "Flip card" button that shows when
+// tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
+  const [flipped, setFlipped] = useState(false);
+  const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const lastTouchFlip = useRef(0);
+
+  const flip = () => {
+    window.getSelection()?.removeAllRanges(); // a double-click would select a word
+    setFlipped((f) => !f);
+  };
+  // Phones don't reliably send dblclick, so double-taps are detected here.
+  const onPointerUp = (e) => {
+    if (e.pointerType !== "touch") return;
+    const prev = lastTap.current;
+    const near = Math.abs(e.clientX - prev.x) < 30 && Math.abs(e.clientY - prev.y) < 30;
+    if (e.timeStamp - prev.t < 320 && near) {
+      lastTap.current = { t: 0, x: 0, y: 0 };
+      lastTouchFlip.current = e.timeStamp;
+      flip();
+    } else {
+      lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
+  };
+  const onDoubleClick = (e) => {
+    if (e.timeStamp - lastTouchFlip.current < 600) return; // already flipped by the double-tap
+    flip();
+  };
+
   return (
     <section className="hero" id="hero">
       <PhotoCircle />
       <div className="hero-info">
-        {/* Sits above the card's top-right corner, clear of the card. */}
+        {/* Above the card's top-right corner; the page's top-right corner on phones. */}
         <button
           className="theme-toggle"
           data-magnetic="0.35"
@@ -187,18 +266,29 @@ function Hero({ theme, onToggleTheme }) {
         >
           {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
         </button>
-        <div className="hero-eyebrow"></div>
-        <h1>
-          <span className="visually-hidden">Khaled Al Tamimi</span>
-          <Signature />
-        </h1>
-        <p className="hero-tagline">
-          {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
-        </p>
-        <div className="fact-row">
-          <span>Fredericton, NB</span>
-          <span>{num("BCS '27, UNB")}</span>
+        <div className={`id-card${flipped ? " is-flipped" : ""}`} onDoubleClick={onDoubleClick} onPointerUp={onPointerUp}>
+          <div className="id-face id-front" inert={flipped}>
+            <div className="hero-eyebrow"></div>
+            <h1>
+              <span className="visually-hidden">Khaled Al Tamimi</span>
+              <Signature />
+            </h1>
+            <p className="hero-tagline">
+              {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
+            </p>
+            <div className="fact-row">
+              <span>Fredericton, NB</span>
+              <span>{num("BCS '27, UNB")}</span>
+            </div>
+          </div>
+          <div className="id-face id-back" inert={!flipped}>
+            <Barcode text={BADGE_TEXT} />
+            <div className="id-back-text">{BADGE_TEXT}</div>
+          </div>
         </div>
+        <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
+          Flip card
+        </button>
       </div>
     </section>
   );
