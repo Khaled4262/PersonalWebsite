@@ -16,8 +16,8 @@
   --accent: #a16bff;
   --accent-dim: #6d3fd6;
   --on-accent: #121214; /* text/icons on a filled accent button */
-  /* Highlight: acid lime, never used for text. It tints a few dots and is the
-     outline + glow a button gets on hover. */
+  /* Highlight: never used for text. It tints a few dots and is the outline +
+     glow a button gets on hover. Acid lime in dark mode, bright pink in light. */
   --highlight: #c6ff00;
   --glow: 161, 107, 255; /* rgb of --accent, for shadows and button glows */
   --highlight-glow: 198, 255, 0;
@@ -29,25 +29,24 @@
 }
 
 :root[data-theme="light"] {
-  /* Light: crisp cool cloud white page (no warm tint), white panels, pink as
-     the main colour, near-black body text. Bright pink is too faint as text
-     on white, so text uses a deeper pink (#CC2E7E, 4.6:1). Lime only tints a
-     few dots and is the hover glow. */
+  /* Light: crisp cool cloud white page (no warm tint), white panels, hot pink
+     as the main colour (#D6006F, 4.9:1 on the page), near-black body text.
+     A brighter pink is the hover outline/glow and tints a few dots. */
   --bg: #f7f9fc;
   --bg-raised: #ffffff;
   --ink: #16161d;
   --ink-dim: #5d5f6b;
   --line: #e3e7ee;
   --line-bright: #d2d8e2;
-  --accent: #cc2e7e;
-  --accent-dim: #e58ab6;
+  --accent: #d6006f;
+  --accent-dim: #f07ab3;
   --on-accent: #ffffff;
-  --highlight: #c6ff00;
-  --glow: 204, 46, 126;
-  --highlight-glow: 140, 200, 0;
-  --initials: #cc2e7e;
+  --highlight: #ff2d87;
+  --glow: 214, 0, 111;
+  --highlight-glow: 255, 45, 135;
+  --initials: #d6006f;
   --dot: rgba(22, 22, 29, 0.32);
-  --dot-tint: rgba(122, 170, 0, 0.9);
+  --dot-tint: rgba(255, 45, 135, 0.8);
 }
 
 html, body { background: var(--bg); }
@@ -180,8 +179,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   backface-visibility: hidden;
 }
 .id-back { transform: rotateY(180deg); gap: 10px; }
-/* Dark bars on a white label in both themes, so phone scanners can read it. */
-.barcode { display: block; width: min(100%, 340px); height: 96px; padding: 8px 0; border-radius: 8px; background: #ffffff; fill: #111111; box-shadow: inset 0 0 0 1px var(--line-bright); }
+/* QR code (links to the site), dark on white in both themes so phones can scan it. */
+.id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
 .id-back-text {
   font-family: 'Space Mono', monospace;
   font-size: 13px;
@@ -273,6 +272,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 .tl-job.is-current .company-logo { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--glow), 0.5); }
 .company-logo img { width: 80%; height: 80%; object-fit: contain; }
+.company-logo.is-link { transition: transform 0.15s ease; }
+.company-logo.is-link:hover { transform: translateY(-2px) scale(1.04); }
 .company-logo.fill img { width: 100%; height: 100%; object-fit: cover; }
 .company-initials {
   font-family: 'Unbounded', sans-serif;
