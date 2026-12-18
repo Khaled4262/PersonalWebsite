@@ -333,6 +333,7 @@ function HoldToDownload({ href, children }) {
     <a
       ref={ref}
       className={`icon-link resume-link hold-btn is-${state}`}
+      data-magnetic="0.2"
       href={href}
       download
       aria-describedby="resume-hold-hint"
@@ -383,7 +384,14 @@ function Contact() {
       </div>
       <div className="contact-actions">
         <HoldToDownload href={RESUME_URL}>Resume</HoldToDownload>
-        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <a
+          className="icon-link"
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          data-magnetic="0.35"
+        >
           <Github size={22} />
         </a>
       </div>
@@ -507,6 +515,61 @@ function useRubberBand(ref) {
   }, [ref]);
 }
 
+// ---- Magnetic buttons ---------------------------------------------------
+// Elements marked data-magnetic="<strength>" lean toward the mouse while it's
+// over them and ease back when it leaves. Uses the CSS `translate` property
+// (not `transform`) so it stacks with the existing hover lifts. Mouse only:
+// off on touch screens and for reduced motion.
+
+const MAGNET_MAX = 10; // px, furthest an element will lean
+
+function useMagnetic() {
+  useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let current = null;
+
+    const reset = () => {
+      if (!current) return;
+      current.style.removeProperty("--mx");
+      current.style.removeProperty("--my");
+      current = null;
+    };
+
+    const onMove = (e) => {
+      if (e.pointerType !== "mouse") return;
+      const el = e.target.closest?.("[data-magnetic]");
+      if (el !== current) reset();
+      if (!el) return;
+      current = el;
+      const r = el.getBoundingClientRect();
+      const strength = Number(el.dataset.magnetic) || 0.3;
+      const clamp = (v) => Math.max(-MAGNET_MAX, Math.min(MAGNET_MAX, v));
+      el.style.setProperty("--mx", `${clamp((e.clientX - (r.left + r.width / 2)) * strength)}px`);
+      el.style.setProperty("--my", `${clamp((e.clientY - (r.top + r.height / 2)) * strength)}px`);
+    };
+
+    const onLeaveWindow = () => reset();
+
+    const sync = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeaveWindow);
+      reset();
+      if (!query.matches) return;
+      document.addEventListener("pointermove", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeaveWindow);
+    };
+
+    sync();
+    query.addEventListener("change", sync);
+    return () => {
+      query.removeEventListener("change", sync);
+      document.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeaveWindow);
+      reset();
+    };
+  }, []);
+}
+
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
@@ -515,6 +578,7 @@ export default function PersonalWebsite() {
   const [theme, setTheme] = useState("dark");
   const contentRef = useRef(null);
   useRubberBand(contentRef);
+  useMagnetic();
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -536,11 +600,12 @@ export default function PersonalWebsite() {
       <nav className={`nav${scrolled ? " scrolled" : ""}`}>
         <div className="nav-links">
           {NAV.map((n) => (
-            <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
+            <button key={n.id} onClick={() => goTo(n.id)} data-magnetic="0.25">{n.label}</button>
           ))}
         </div>
         <button
           className="theme-toggle"
+          data-magnetic="0.35"
           onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >

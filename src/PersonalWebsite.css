@@ -359,6 +359,13 @@ section { padding: clamp(48px, 8vw, 96px) clamp(20px, 6vw, 64px); max-width: 900
 }
 .site .resume-link:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 8px 26px rgba(157, 140, 219, 0.5); }
 
+/* ---- Magnetic buttons (see useMagnetic in PersonalWebsite.jsx) ---- */
+.site [data-magnetic] {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease, filter 0.15s ease,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* ---- Hold to download (Resume) ---- */
 .hold-btn {
   position: relative;
