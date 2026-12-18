@@ -83,12 +83,21 @@ const PROJECTS = [
   },
   {
     id: "githealth",
-    name: "GitHealth",
+    name: "githealth",
     full: "GitHub-style habit tracker with streaks and a browser extension",
     summary:
       "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
     tech: ["React", "JavaScript", "Browser Extension"],
     link: "https://github.com/Khaled4262/githealth",
+  },
+  {
+    id: "gitwall",
+    name: "gitwall",
+    full: "Live wallpaper player for Windows",
+    summary:
+      "A free live wallpaper player for Windows 10 and 11 that plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor. Shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery, all in a 2 MB download.",
+    tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
+    link: "https://github.com/Khaled4262/gitwall",
   },
   {
     id: "gradevault",
@@ -98,15 +107,6 @@ const PROJECTS = [
       "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
-  },
-  {
-    id: "securedropvault",
-    name: "SecureDropVault",
-    full: "Encrypted file-drop tool",
-    summary:
-      "A file vault built for an academic project. Every drop is sealed with AES-256-CBC and checked against SHA-256 for tampering, including simulated tamper attacks to test the seals.",
-    tech: ["Python", "AES-256-CBC", "SHA-256"],
-    link: "https://github.com/Khaled4262/secure-drop-vault",
   },
 ];
 
@@ -235,11 +235,10 @@ function Hero({ theme, onToggleTheme }) {
               <Signature />
             </h1>
             <p className="hero-tagline">
-              {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
+              {num("Computer Science student at UNB, specializing in Machine Learning and Cybersecurity.")}
             </p>
             <div className="fact-row">
-              <span>Fredericton, NB</span>
-              <span>{num("BCS '27, UNB")}</span>
+              <span>{num("BCS '28, UNB")}</span>
             </div>
           </div>
           <div className="id-face id-back" inert={!flipped}>
@@ -733,13 +732,19 @@ function useMagnetic() {
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
-  const [theme, setTheme] = useState("dark");
+  // Starts from the theme theme-init.js already applied (the saved one, or dark).
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
   const contentRef = useRef(null);
   useRubberBand(contentRef);
   useMagnetic();
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("theme", theme); // remembered across refreshes
+    } catch {
+      // Storage blocked: the theme just won't be remembered.
+    }
   }, [theme]);
 
   return (
