@@ -73,13 +73,14 @@ const TECH_COLORS = {
 };
 
 // logo: an image in /public/logos, or null to show the initials instead.
+// fill: the logo is a full square and should cover the whole tile.
 const WORK = {
   current: [
-    { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: null, role: "Machine Learning Engineer" },
+    { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: "/logos/chick-pick.png", fill: true, role: "Machine Learning Engineer" },
   ],
   previous: [
     { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", role: "Discrete Structures Teaching Assistant" },
-    { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: null, role: "Software Engineer" },
+    { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: "/logos/german-center.png", role: "Software Engineer" },
   ],
 };
 
@@ -170,7 +171,7 @@ function Hero() {
 function CompanyLogo({ job }) {
   const [errored, setErrored] = useState(false);
   return (
-    <span className="company-logo" title={job.company}>
+    <span className={`company-logo${job.fill ? " fill" : ""}`} title={job.company}>
       {job.logo && !errored ? (
         <img src={job.logo} alt={job.company} onError={() => setErrored(true)} />
       ) : (
