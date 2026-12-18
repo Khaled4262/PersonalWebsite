@@ -1,5 +1,5 @@
 /**
- * Personal website — Kevin (Khaled)
+ * Personal website — Khaled Al Tamimi
  * ----------------------------------------------------------------
  * Single-page React component. Sections: Hero / Work / Projects / Contact.
  *
@@ -165,7 +165,7 @@ function PhotoCircle() {
   return (
     <div className="photo-circle">
       {!errored ? (
-        <img src="/profile.jpg" alt="Kevin (Khaled)" onError={() => setErrored(true)} />
+        <img src="/profile.jpg" alt="Khaled Al Tamimi" onError={() => setErrored(true)} />
       ) : (
         <span className="photo-fallback">K</span>
       )}

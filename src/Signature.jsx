@@ -1,4 +1,4 @@
-// Kevin's signature. The ink is the traced outline of his signature image;
+// Khaled's signature. The ink is the traced outline of his signature image;
 // a mask of pen strokes (in writing order) reveals it on page load, so it
 // looks like it is being signed. Styles: .signature in PersonalWebsite.css.
 const INK =
