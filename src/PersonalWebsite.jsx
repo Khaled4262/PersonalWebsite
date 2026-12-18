@@ -295,27 +295,30 @@ function Projects() {
   );
 }
 
+// Hick's law: one obvious main action (Resume), one secondary (GitHub),
+// and the email addresses as a quieter line underneath.
 function Contact() {
   return (
     <section id="contact">
       <div className="section-head">
         <h2>Contact</h2>
       </div>
-      <div className="contact-row">
-        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <Github size={22} />
-        </a>
-        {EMAILS.map((email) => (
-          <a className="email-link" href={`mailto:${email}`} key={email}>
-            <span className="email-icon" aria-hidden="true">✉</span>
-            <span className="email-divider">|</span>
-            {email}
-          </a>
-        ))}
+      <div className="contact-actions">
         <a className="icon-link resume-link" href={RESUME_URL} download>
           <Download size={18} />
           <span>Resume</span>
         </a>
+        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <Github size={22} />
+        </a>
+      </div>
+      <div className="contact-emails">
+        {EMAILS.map((email) => (
+          <a className="email-link" href={`mailto:${email}`} key={email}>
+            <span className="email-icon" aria-hidden="true">✉</span>
+            {email}
+          </a>
+        ))}
       </div>
     </section>
   );
