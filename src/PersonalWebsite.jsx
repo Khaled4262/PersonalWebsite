@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot, ChevronLeft, ChevronRight } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml, Bot } from "lucide-react";
 import "./PersonalWebsite.css";
 import Signature from "./Signature.jsx";
 
@@ -67,7 +67,7 @@ const WORK = {
   ],
   previous: [
     { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: "/logos/german-center.png", role: "Software Engineer" },
-    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", url: "https://www.unb.ca/", role: "Discrete Structures Teaching Assistant" },
+    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", url: "https://www.unb.ca/academics/calendar/undergraduate/current/frederictoncourses/computer-science/cs-1303.html", role: "Discrete Structures Teaching Assistant" },
   ],
 };
 
@@ -180,15 +180,32 @@ function PhotoCircle() {
 // tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
   const [flipped, setFlipped] = useState(false);
-  // On every load the card wiggles once (after the signature has drawn) to
-  // hint that it can be flipped. Stops early if the card is flipped first.
+  // On every load the card wiggles once and pulses in the theme colour (after
+  // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const lastTouchFlip = useRef(0);
+  // The "Double tap me!" bubble shows with the wiggle, and never again once the card has been flipped.
+  const [hinting, setHinting] = useState(true);
+  const cardRef = useRef(null);
+
+  // The project cards are as tall as this card: share its height as --id-card-h.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty("--id-card-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--id-card-h");
+    };
+  }, []);
 
   const flip = () => {
     window.getSelection()?.removeAllRanges(); // a double-click would select a word
     setNudging(false);
+    setHinting(false);
     setFlipped((f) => !f);
   };
   // Phones don't reliably send dblclick, so double-taps are detected here.
@@ -223,6 +240,7 @@ function Hero({ theme, onToggleTheme }) {
           {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
         </button>
         <div
+          ref={cardRef}
           className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
           onDoubleClick={onDoubleClick}
           onPointerUp={onPointerUp}
@@ -246,6 +264,12 @@ function Hero({ theme, onToggleTheme }) {
             <div className="id-back-text">KHALED AL TAMIMI</div>
           </div>
         </div>
+        {hinting && (
+          <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
+            <span className="hint-touch">Double tap me!</span>
+            <span className="hint-mouse">Double click me!</span>
+          </span>
+        )}
         <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
           Flip card
         </button>
@@ -476,19 +500,6 @@ function Projects() {
             e.preventDefault();
           }}
         >
-          {/* Invisible copies of every card, opened, stacked in one cell: the
-              tallest one sets the height every real card shares. */}
-          <div className="carousel-sizer" aria-hidden="true" inert>
-            {PROJECTS.map((p) => (
-              <div className="project-card open" key={p.id}>
-                <div className="project-card-head">
-                  <span className="project-name">{num(p.name)}</span>
-                  <span className="project-full">{num(p.full)}</span>
-                </div>
-                <ProjectDetails p={p} />
-              </div>
-            ))}
-          </div>
           <div className="carousel-ring" style={{ "--angle": `${angle}deg` }}>
             {Array.from({ length: SLOTS }, (_, slot) => {
               const rel = mod(slot - activeSlot + SLOTS / 2, SLOTS) - SLOTS / 2;
@@ -508,9 +519,6 @@ function Projects() {
         </div>
 
         <div className="carousel-controls">
-          <button type="button" className="icon-link carousel-arrow" onClick={() => go(-1)} aria-label="Previous project" data-magnetic="0.35">
-            <ChevronLeft size={22} strokeWidth={2.4} />
-          </button>
           <div className="carousel-dots" role="group" aria-label="Choose a project">
             {PROJECTS.map((p, i) => (
               <button
@@ -523,9 +531,6 @@ function Projects() {
               />
             ))}
           </div>
-          <button type="button" className="icon-link carousel-arrow" onClick={() => go(1)} aria-label="Next project" data-magnetic="0.35">
-            <ChevronRight size={22} strokeWidth={2.4} />
-          </button>
         </div>
         <p className="visually-hidden" aria-live="polite">
           {`Project ${active + 1} of ${n}: ${PROJECTS[active].name}`}
@@ -869,6 +874,119 @@ function useMagnetic() {
   }, []);
 }
 
+// ---- Bubble -----------------------------------------------------------
+// A small glowing bubble in the main colour drifts slowly over the dotted
+// wallpaper and darts away when the mouse (or a finger) comes close, then
+// calms down and wanders again. It sits on the dot layer, under the content,
+// and is moved with element.style (allowed by the CSP, unlike inline styles).
+// Hidden for reduced motion.
+
+const BUBBLE_FLEE_PX = 150; // how close the pointer can get before it runs
+const BUBBLE_WANDER = 28; // px/s cruising speed
+const BUBBLE_MAX = 520; // px/s top speed while fleeing
+
+function Bubble() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    let stopped = true;
+    const w = () => window.innerWidth;
+    const h = () => window.innerHeight;
+    // Stay in the middle of the screen, where the dots are visible.
+    const bounds = () => ({ x0: w() * 0.1, x1: w() * 0.9, y0: h() * 0.12, y1: h() * 0.85 });
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = () => {
+      const b = bounds();
+      return { x: rand(b.x0, b.x1), y: rand(b.y0, b.y1) };
+    };
+    let pos = pick();
+    let vel = { x: 0, y: 0 };
+    let target = pick();
+    let pointer = null;
+    let last = 0;
+
+    // A finger only counts for a moment after it last moved; a mouse counts until it leaves.
+    const onMove = (e) => (pointer = { x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", t: performance.now() });
+    const onLeave = () => (pointer = null);
+
+    const frame = (t) => {
+      const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
+      last = t;
+      const b = bounds();
+      let ax = 0;
+      let ay = 0;
+      // Wander toward a random spot; pick a new one on arrival.
+      const tx = target.x - pos.x;
+      const ty = target.y - pos.y;
+      const td = Math.hypot(tx, ty);
+      if (td < 20) target = pick();
+      else {
+        ax += (tx / td) * BUBBLE_WANDER * 2 - vel.x * 1.2;
+        ay += (ty / td) * BUBBLE_WANDER * 2 - vel.y * 1.2;
+      }
+      // Run from the pointer, with a random swerve so it never flees the same way twice.
+      if (pointer && pointer.touch && t - pointer.t > 800) pointer = null;
+      if (pointer) {
+        const dx = pos.x - pointer.x;
+        const dy = pos.y - pointer.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < BUBBLE_FLEE_PX) {
+          const push = (1 - d / BUBBLE_FLEE_PX) * 4200;
+          const swerve = rand(-0.6, 0.6);
+          ax += ((dx - dy * swerve) / d) * push;
+          ay += ((dy + dx * swerve) / d) * push;
+          target = pick();
+        }
+      }
+      // Soft walls: cornered, it slides along the edge instead of sticking.
+      if (pos.x < b.x0) ax += (b.x0 - pos.x) * 30;
+      if (pos.x > b.x1) ax -= (pos.x - b.x1) * 30;
+      if (pos.y < b.y0) ay += (b.y0 - pos.y) * 30;
+      if (pos.y > b.y1) ay -= (pos.y - b.y1) * 30;
+
+      vel.x += ax * dt;
+      vel.y += ay * dt;
+      const sp = Math.hypot(vel.x, vel.y);
+      if (sp > BUBBLE_MAX) {
+        vel.x *= BUBBLE_MAX / sp;
+        vel.y *= BUBBLE_MAX / sp;
+      }
+      pos.x = Math.max(0, Math.min(w(), pos.x + vel.x * dt));
+      pos.y = Math.max(0, Math.min(h(), pos.y + vel.y * dt));
+      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (!stopped) return;
+      stopped = false;
+      last = 0;
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+    const sync = () => (motion.matches ? stop() : start());
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      stop();
+    };
+  }, []);
+  return <div className="bubble" ref={ref} aria-hidden="true" />;
+}
+
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
@@ -889,6 +1007,7 @@ export default function PersonalWebsite() {
 
   return (
     <div className="site">
+      <Bubble />
       {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
         <Hero theme={theme} onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
