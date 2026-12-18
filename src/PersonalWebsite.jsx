@@ -7,7 +7,7 @@
  *   - WORK      -> object below, current and previous jobs
  *   - PROJECTS  -> array below, one entry per project
  *   - Hero name/tagline -> in the <Hero /> component
- *   - Contact email/links -> EMAIL, GITHUB_URL, LINKEDIN_URL, CHESS_URL below
+ *   - Contact email/links -> EMAIL, GITHUB_URL, LINKEDIN_URL, CHESS_URL, SITE_SOURCE_URL below
  *
  * TO ADD YOUR ASSETS:
  *   - Photo: drop a file at /public/profile.jpg (circle crop is automatic).
@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml } from "lucide-react";
 import "./PersonalWebsite.css";
 import Signature from "./Signature.jsx";
 
@@ -114,6 +114,7 @@ const EMAIL = "khaledtamimi1995.2@gmail.com";
 const CHESS_URL = "https://www.chess.com/member/jblxtreme";
 const LINKEDIN_URL = "https://www.linkedin.com/in/khaled-al-tamimi-837416374/";
 const GITHUB_URL = "https://github.com/Khaled4262";
+const SITE_SOURCE_URL = "https://github.com/Khaled4262/PersonalWebsite"; // this site's code
 const RESUME_URL = "/resume.pdf"; // replace with your actual file in /public
 
 // ---- Small building blocks ------------------------------------------
@@ -179,11 +180,15 @@ function PhotoCircle() {
 // tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
   const [flipped, setFlipped] = useState(false);
+  // On every load the card wiggles twice (after the signature has drawn) to
+  // hint that it can be flipped. Stops early if the card is flipped first.
+  const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const lastTouchFlip = useRef(0);
 
   const flip = () => {
     window.getSelection()?.removeAllRanges(); // a double-click would select a word
+    setNudging(false);
     setFlipped((f) => !f);
   };
   // Phones don't reliably send dblclick, so double-taps are detected here.
@@ -217,7 +222,12 @@ function Hero({ theme, onToggleTheme }) {
         >
           {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
         </button>
-        <div className={`id-card${flipped ? " is-flipped" : ""}`} onDoubleClick={onDoubleClick} onPointerUp={onPointerUp}>
+        <div
+          className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
+          onDoubleClick={onDoubleClick}
+          onPointerUp={onPointerUp}
+          onAnimationEnd={(e) => e.target === e.currentTarget && setNudging(false)}
+        >
           <div className="id-face id-front" inert={flipped}>
             <div className="hero-eyebrow"></div>
             <h1>
@@ -479,6 +489,9 @@ function Contact() {
         </a>
         <a className="icon-link" href={CHESS_URL} target="_blank" rel="noopener noreferrer" aria-label="Chess.com" data-magnetic="0.35">
           <ChessPawn size={24} />
+        </a>
+        <a className="icon-link" href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer" aria-label="This website's source code on GitHub" title="This website's code" data-magnetic="0.35">
+          <CodeXml size={22} strokeWidth={2.4} />
         </a>
       </div>
     </section>

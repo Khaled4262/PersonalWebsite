@@ -188,8 +188,18 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   margin-right: -0.32em;
   color: var(--ink);
 }
+/* Flip hint: two quick half-turn wiggles on every load, starting once the
+   signature has finished drawing (about 3.3s). */
+.id-card.is-nudging { animation: id-nudge 1.3s ease-in-out 3.6s 1; }
+@keyframes id-nudge {
+  0%, 50%, 100% { transform: perspective(1400px) rotateY(0deg); }
+  12%, 62% { transform: perspective(1400px) rotateY(-22deg) scale(1.02); }
+  26%, 76% { transform: perspective(1400px) rotateY(12deg); }
+  38%, 88% { transform: perspective(1400px) rotateY(-4deg); }
+}
 @media (prefers-reduced-motion: reduce) {
   .id-card { transition: none; }
+  .id-card.is-nudging { animation: none; }
 }
 /* Keyboard way to flip: hidden until it gets focus. */
 .flip-btn {
@@ -426,13 +436,14 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 
 .contact-actions > * { flex: none; }
-/* Keep the five contact buttons on one line on small phones. */
+/* Keep the six contact buttons on one line on small phones. */
 @media (max-width: 420px) {
-  .contact-actions { gap: 8px; }
+  .contact-actions { gap: 6px; }
   .contact-actions .icon-link { min-width: 44px; min-height: 44px; padding: 0; }
-  .site .contact-actions .resume-link { min-height: 48px; padding: 0 18px; font-size: 14px; }
+  .site .contact-actions .resume-link { min-height: 48px; padding: 0 13px; font-size: 14px; }
 }
-@media (max-width: 350px) {
+/* Too narrow for the Resume label too: it becomes an icon button like the rest. */
+@media (max-width: 379px) {
   .site .contact-actions .resume-link { padding: 0; min-width: 48px; }
   .hold-btn.is-idle .hold-label, .hold-btn.is-holding .hold-label { display: none; }
 }
