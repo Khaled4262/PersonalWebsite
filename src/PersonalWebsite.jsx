@@ -235,7 +235,7 @@ function Hero({ theme, onToggleTheme }) {
               <Signature />
             </h1>
             <p className="hero-tagline">
-              {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
+              {num("Computer Science student at UNB, specializing in Machine Learning and Cybersecurity.")}
             </p>
             <div className="fact-row">
               <span>Fredericton, NB</span>
