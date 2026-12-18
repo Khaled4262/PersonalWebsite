@@ -2,13 +2,13 @@
 
 > Computer Science student at UNB, specializing in Machine Learning and Cybersecurity. Machine Learning Engineer at Chick Pick. BCS '28, University of New Brunswick.
 
-This file is the plain-text version of https://khaled-al-tamimi.vercel.app for language models and anyone else who would rather not parse a web page.
+This file is the plain-text version of https://khaledaltamimi.com for language models and anyone else who would rather not parse a web page.
 
 ## Experience
 
 - Chick Pick: Machine Learning Engineer. Present. https://chickpick.co
-- University of New Brunswick: Discrete Structures Teaching Assistant. https://www.unb.ca
 - German Service Center: Software Engineer.
+- University of New Brunswick: Discrete Structures Teaching Assistant. https://www.unb.ca
 - University of New Brunswick: Computer science (BCS '28). https://www.unb.ca
 
 ## Projects
@@ -24,6 +24,6 @@ This file is the plain-text version of https://khaled-al-tamimi.vercel.app for l
 - [GitHub](https://github.com/Khaled4262)
 - [LinkedIn](https://www.linkedin.com/in/khaled-al-tamimi-837416374/)
 - [Chess.com](https://www.chess.com/member/jblxtreme)
-- [Resume](https://khaled-al-tamimi.vercel.app/resume.pdf)
+- [Resume](https://khaledaltamimi.com/resume.pdf)
 - [This site's code](https://github.com/Khaled4262/PersonalWebsite)
 - Email: khaledtamimi1995.2@gmail.com

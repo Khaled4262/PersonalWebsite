@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml, Bot, ChevronLeft, ChevronRight } from "lucide-react";
 import "./PersonalWebsite.css";
 import Signature from "./Signature.jsx";
 
@@ -66,8 +66,8 @@ const WORK = {
     { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: "/logos/chick-pick.png", fill: true, url: "https://chickpick.co/", role: "Machine Learning Engineer" },
   ],
   previous: [
-    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", url: "https://www.unb.ca/", role: "Discrete Structures Teaching Assistant" },
     { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: "/logos/german-center.png", role: "Software Engineer" },
+    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", url: "https://www.unb.ca/", role: "Discrete Structures Teaching Assistant" },
   ],
 };
 
@@ -180,7 +180,7 @@ function PhotoCircle() {
 // tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
   const [flipped, setFlipped] = useState(false);
-  // On every load the card wiggles twice (after the signature has drawn) to
+  // On every load the card wiggles once (after the signature has drawn) to
   // hint that it can be flipped. Stops early if the card is flipped first.
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
@@ -242,7 +242,7 @@ function Hero({ theme, onToggleTheme }) {
             </div>
           </div>
           <div className="id-face id-back" inert={!flipped}>
-            <img className="id-qr" src="/qr.svg" alt="QR code linking to khaled-al-tamimi.vercel.app" width="132" height="132" />
+            <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
             <div className="id-back-text">KHALED AL TAMIMI</div>
           </div>
         </div>
@@ -319,81 +319,217 @@ function TechTags({ tech }) {
   );
 }
 
-// One card in the projects grid. Collapsed it shows the name, title and
-// status; open, it grows in place into a square and shows the rest.
-function ProjectCard({ p, open, onToggle }) {
+// ---- Projects: a 3D carousel -------------------------------------------
+// The cards stand on a ring seen from the front; the one facing you is the
+// current project and its neighbours peek out at the sides. Every card is the
+// same size, open or closed: opening one only swaps what is inside it. Swipe
+// (or drag) the card, use the arrows or dots, or press Left/Right to turn the
+// ring: the current card leaves to the left and the next comes in from the
+// right. The ring has two copies of each project (8 slots, 45 degrees apart)
+// so the side cards face you at an angle instead of edge-on.
+const SLOTS = PROJECTS.length * 2;
+const SLOT_DEG = 360 / SLOTS;
+const SWIPE_PX = 40; // how far a swipe has to travel to turn the ring
+
+const mod = (a, n) => ((a % n) + n) % n;
+
+function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
+  const active = rel === 0;
   const headId = `project-${p.id}-head`;
   const bodyId = `project-${p.id}-body`;
   return (
-    <div className="project-cell">
-      <article
-        className={`project-card${open ? " open" : ""}`}
-        onClick={(e) => {
-          // Let the GitHub link work without also toggling the card.
-          if (e.target.closest("a")) return;
-          // The header button handles its own clicks (and Enter/Space).
-          if (e.target.closest(".project-card-head")) return;
-          onToggle();
-        }}
+    <article
+      className={`project-card${open ? " open" : ""}${active ? " is-active" : ""}${Math.abs(rel) === 1 ? " is-side" : ""}`}
+      style={{ "--slot": slot }}
+      aria-hidden={!active}
+      onClick={(e) => {
+        if (!active) return onGo(rel); // a side card turns the ring to itself
+        if (e.target.closest("a")) return; // the GitHub link works on its own
+        if (e.target.closest(".project-card-head")) return; // the header button toggles itself
+        onToggle();
+      }}
+    >
+      <span className="project-spacer" />
+      <button
+        type="button"
+        className="project-card-head"
+        id={active ? headId : undefined}
+        aria-expanded={active ? open : undefined}
+        aria-controls={active ? bodyId : undefined}
+        tabIndex={active ? 0 : -1}
+        onClick={() => active && onToggle()}
       >
-        <button
-          type="button"
-          className="project-card-head"
-          id={headId}
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={onToggle}
+        <span className="project-name">{num(p.name)}</span>
+        <span className="project-full">{num(p.full)}</span>
+      </button>
+      <div className="project-card-body" id={active ? bodyId : undefined} role={active ? "region" : undefined} aria-labelledby={active ? headId : undefined} inert={!open}>
+        <ProjectDetails p={p} />
+      </div>
+      <span className="project-spacer" />
+    </article>
+  );
+}
+
+function ProjectDetails({ p }) {
+  return (
+    <div className="project-card-body-inner">
+      <p className="project-summary">{num(p.summary)}</p>
+      <TechTags tech={p.tech} />
+      {p.link && (
+        <a
+          className="icon-link project-link"
+          href={p.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${p.name} on GitHub`}
+          title="View on GitHub"
         >
-          <span className="project-name">{num(p.name)}</span>
-          <span className="project-full">{num(p.full)}</span>
-        </button>
-        <div className="project-card-body" id={bodyId} role="region" aria-labelledby={headId} inert={!open}>
-          <div className="project-card-body-inner">
-            <p className="project-summary">{num(p.summary)}</p>
-            <TechTags tech={p.tech} />
-            {p.link && (
-              <a
-                className="icon-link project-link"
-                href={p.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${p.name} on GitHub`}
-                title="View on GitHub"
-              >
-                <CodeXml size={20} strokeWidth={2.4} />
-              </a>
-            )}
-          </div>
-        </div>
-      </article>
+          <CodeXml size={20} strokeWidth={2.4} />
+        </a>
+      )}
     </div>
   );
 }
 
 function Projects() {
-  const [openId, setOpenId] = useState(null);
+  const n = PROJECTS.length;
+  const [turn, setTurn] = useState(0); // keeps counting past the ends so the ring always turns the short way
+  const [open, setOpen] = useState(false);
+  const [dragDeg, setDragDeg] = useState(0); // live turn while a finger or mouse drags the ring
+  const stageRef = useRef(null);
+  const drag = useRef(null);
+  const swiped = useRef(false);
 
-  const onKeyDown = (e) => {
-    if (e.key !== "Escape" || !openId) return;
-    e.preventDefault();
-    const id = openId;
-    setOpenId(null);
-    document.getElementById(`project-${id}-head`)?.focus();
+  const activeSlot = mod(turn, SLOTS);
+  const active = mod(turn, n);
+
+  const go = (steps) => {
+    if (!steps) return;
+    setOpen(false);
+    setTurn((t) => t + steps);
+  };
+  const goTo = (i) => go(mod(i - active + n / 2, n) - n / 2);
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0) return;
+    // One card width of dragging = one step of the ring.
+    const w = stageRef.current?.querySelector(".project-card.is-active")?.offsetWidth || 400;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, w, on: false };
+    swiped.current = false;
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (drag.current = null); // a scroll, not a swipe
+      if (Math.abs(dx) < 8) return;
+      d.on = true;
+      stageRef.current?.setPointerCapture(e.pointerId);
+    }
+    setDragDeg((dx / d.w) * SLOT_DEG);
+  };
+  const onPointerUp = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !d.on) return;
+    const dx = e.clientX - d.x;
+    swiped.current = true; // swallow the click that follows the drag
+    setDragDeg(0);
+    if (Math.abs(dx) >= SWIPE_PX) go(dx < 0 ? 1 : -1);
+  };
+  const onPointerCancel = () => {
+    drag.current = null;
+    setDragDeg(0);
   };
 
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      go(e.key === "ArrowRight" ? 1 : -1);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setOpen(false);
+      document.getElementById(`project-${PROJECTS[active].id}-head`)?.focus();
+    }
+  };
+
+  const angle = -turn * SLOT_DEG + dragDeg;
+
   return (
-    <section id="projects">
+    <section id="projects" aria-roledescription="carousel" aria-label="Projects" onKeyDown={onKeyDown}>
       <h2 className="section-title"><Wall>Projects</Wall></h2>
 
-      <div className="project-grid" onKeyDown={onKeyDown}>
-        {PROJECTS.map((p) => (
-          <ProjectCard
-            key={p.id}
-            p={p}
-            open={openId === p.id}
-            onToggle={() => setOpenId((cur) => (cur === p.id ? null : p.id))}
-          />
-        ))}
+      <div className="carousel">
+        <div
+          className={`carousel-stage${dragDeg ? " is-dragging" : ""}`}
+          ref={stageRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onClickCapture={(e) => {
+            if (!swiped.current) return;
+            swiped.current = false;
+            e.stopPropagation();
+            e.preventDefault();
+          }}
+        >
+          {/* Invisible copies of every card, opened, stacked in one cell: the
+              tallest one sets the height every real card shares. */}
+          <div className="carousel-sizer" aria-hidden="true" inert>
+            {PROJECTS.map((p) => (
+              <div className="project-card open" key={p.id}>
+                <div className="project-card-head">
+                  <span className="project-name">{num(p.name)}</span>
+                  <span className="project-full">{num(p.full)}</span>
+                </div>
+                <ProjectDetails p={p} />
+              </div>
+            ))}
+          </div>
+          <div className="carousel-ring" style={{ "--angle": `${angle}deg` }}>
+            {Array.from({ length: SLOTS }, (_, slot) => {
+              const rel = mod(slot - activeSlot + SLOTS / 2, SLOTS) - SLOTS / 2;
+              return (
+                <ProjectCard
+                  key={slot}
+                  slot={slot}
+                  rel={rel}
+                  p={PROJECTS[slot % n]}
+                  open={rel === 0 && open}
+                  onToggle={() => setOpen((o) => !o)}
+                  onGo={go}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="carousel-controls">
+          <button type="button" className="icon-link carousel-arrow" onClick={() => go(-1)} aria-label="Previous project" data-magnetic="0.35">
+            <ChevronLeft size={22} strokeWidth={2.4} />
+          </button>
+          <div className="carousel-dots" role="group" aria-label="Choose a project">
+            {PROJECTS.map((p, i) => (
+              <button
+                type="button"
+                key={p.id}
+                className={`carousel-dot${i === active ? " is-active" : ""}`}
+                aria-label={p.name}
+                aria-current={i === active ? "true" : undefined}
+                onClick={() => goTo(i)}
+              />
+            ))}
+          </div>
+          <button type="button" className="icon-link carousel-arrow" onClick={() => go(1)} aria-label="Next project" data-magnetic="0.35">
+            <ChevronRight size={22} strokeWidth={2.4} />
+          </button>
+        </div>
+        <p className="visually-hidden" aria-live="polite">
+          {`Project ${active + 1} of ${n}: ${PROJECTS[active].name}`}
+        </p>
       </div>
     </section>
   );
