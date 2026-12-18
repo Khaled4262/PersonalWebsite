@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml, Bot } from "lucide-react";
 import "./PersonalWebsite.css";
 import Signature from "./Signature.jsx";
 
@@ -560,6 +560,10 @@ function Contact() {
         </a>
         <a className="icon-link" href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer" aria-label="This website's source code on GitHub" title="This website's code" data-magnetic="0.35">
           <CodeXml size={22} strokeWidth={2.4} />
+        </a>
+        {/* For AI agents and bots: a plain-text version of the site (public/llms.txt). */}
+        <a className="icon-link" href="/llms.txt" target="_blank" rel="noopener" aria-label="Plain-text version for AI and bots (llms.txt)" title="Not a human? Read llms.txt" data-magnetic="0.35">
+          <Bot size={22} strokeWidth={2.2} />
         </a>
       </div>
     </section>
