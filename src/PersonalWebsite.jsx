@@ -156,7 +156,10 @@ function Hero() {
       <PhotoCircle />
       <div className="hero-info">
         <div className="hero-eyebrow"></div>
-        <h1>Khaled Al Tamimi</h1>
+        <h1>
+          <span className="visually-hidden">Khaled Al Tamimi</span>
+          <Signature />
+        </h1>
         <p className="hero-tagline">
           4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.
         </p>
@@ -164,7 +167,6 @@ function Hero() {
           <span>Fredericton, NB</span>
           <span>BCS '27, UNB</span>
         </div>
-        <Signature />
       </div>
     </section>
   );
