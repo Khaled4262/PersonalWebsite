@@ -353,8 +353,15 @@ function ProjectCard({ p, open, onToggle }) {
             <p className="project-summary">{num(p.summary)}</p>
             <TechTags tech={p.tech} />
             {p.link && (
-              <a className="project-link" href={p.link} target="_blank" rel="noopener noreferrer">
-                View on GitHub
+              <a
+                className="icon-link project-link"
+                href={p.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${p.name} on GitHub`}
+                title="View on GitHub"
+              >
+                <CodeXml size={20} strokeWidth={2.4} />
               </a>
             )}
           </div>
@@ -473,6 +480,70 @@ function HoldToDownload({ href, children }) {
 }
 
 // Everything in one row: the main action (Resume), then LinkedIn, GitHub, email and Chess.com.
+// Copies the email address instead of opening a mail app. The Gmail icon
+// morphs into a checkmark (in the theme's highlight colour) for 1.5s, and
+// screen readers hear "Email copied". If copying is blocked, it falls back to
+// opening the mail app.
+const COPIED_MS = 1500;
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Older browsers / blocked permission: the hidden-textarea fallback.
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.className = "visually-hidden";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+}
+
+function CopyEmailButton() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const onClick = async () => {
+    if (!(await copyText(EMAIL))) {
+      window.location.href = `mailto:${EMAIL}`;
+      return;
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+  };
+
+  return (
+    <button
+      type="button"
+      className={`icon-link copy-email${copied ? " is-copied" : ""}`}
+      onClick={onClick}
+      aria-label={`Copy email address ${EMAIL}`}
+      title={EMAIL}
+      data-magnetic="0.35"
+    >
+      <span className="icon-swap" aria-hidden="true">
+        <span className="icon-swap-a"><Gmail size={22} /></span>
+        <span className="icon-swap-b"><Check size={24} strokeWidth={3} /></span>
+      </span>
+      <span className="visually-hidden" role="status" aria-live="polite">
+        {copied ? "Email copied" : ""}
+      </span>
+    </button>
+  );
+}
+
 function Contact() {
   return (
     <section id="contact" aria-label="Contact">
@@ -484,9 +555,7 @@ function Contact() {
         <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-magnetic="0.35">
           <Github size={22} />
         </a>
-        <a className="icon-link" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`} title={EMAIL} data-magnetic="0.35">
-          <Gmail size={22} />
-        </a>
+        <CopyEmailButton />
         <a className="icon-link" href={CHESS_URL} target="_blank" rel="noopener noreferrer" aria-label="Chess.com" data-magnetic="0.35">
           <ChessPawn size={24} />
         </a>
