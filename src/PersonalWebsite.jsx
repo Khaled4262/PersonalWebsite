@@ -178,6 +178,7 @@ function Hero({ theme, onToggleTheme }) {
     <section className="hero" id="hero">
       <PhotoCircle />
       <div className="hero-info">
+        {/* Sits above the card's top-right corner, clear of the card. */}
         <button
           className="theme-toggle"
           data-magnetic="0.35"
@@ -216,31 +217,38 @@ function CompanyLogo({ job }) {
   );
 }
 
-function JobList({ label, jobs }) {
+// Text that stands on the dotted wallpaper. Its own box is painted with the
+// page colour, so the dots stop right around the letters and show everywhere else.
+function Wall({ className = "", children }) {
+  return <span className={`wall ${className}`}>{children}</span>;
+}
+
+// One job on the timeline: logo on the line, role and company beside it.
+function Job({ job, current }) {
   return (
-    <div className="job-group">
-      <div className="job-label">{label}</div>
-      <ul className="job-list">
-        {jobs.map((j) => (
-          <li className="job" key={j.id}>
-            <CompanyLogo job={j} />
-            <span className="job-role">{num(j.role)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li className={`tl-job${current ? " is-current" : ""}`}>
+      <CompanyLogo job={job} />
+      <div className="tl-text">
+        <div><Wall className="tl-role">{num(job.role)}</Wall></div>
+        <div><Wall className="tl-company">{num(job.company)}</Wall></div>
+      </div>
+    </li>
   );
 }
 
 function Work() {
   return (
     <section id="work">
-      <div className="plain-zone">
-        <div className="section-head">
-          <h2>Work</h2>
-        </div>
-        <JobList label="Currently" jobs={WORK.current} />
-        <JobList label="Previously" jobs={WORK.previous} />
+      <h2 className="section-title"><Wall>Work</Wall></h2>
+      <div className="timeline">
+        <p className="tl-label"><Wall>Currently</Wall></p>
+        <ul className="tl-list">
+          {WORK.current.map((j) => <Job job={j} current key={j.id} />)}
+        </ul>
+        <p className="tl-label"><Wall>Previously</Wall></p>
+        <ul className="tl-list">
+          {WORK.previous.map((j) => <Job job={j} key={j.id} />)}
+        </ul>
       </div>
     </section>
   );
@@ -315,21 +323,17 @@ function Projects() {
 
   return (
     <section id="projects">
-      <div className="plain-zone">
-        <div className="section-head">
-          <h2>Projects</h2>
-        </div>
+      <h2 className="section-title"><Wall>Projects</Wall></h2>
 
-        <div className="project-grid" onKeyDown={onKeyDown}>
-          {PROJECTS.map((p) => (
-            <ProjectCard
-              key={p.id}
-              p={p}
-              open={openId === p.id}
-              onToggle={() => setOpenId((cur) => (cur === p.id ? null : p.id))}
-            />
-          ))}
-        </div>
+      <div className="project-grid" onKeyDown={onKeyDown}>
+        {PROJECTS.map((p) => (
+          <ProjectCard
+            key={p.id}
+            p={p}
+            open={openId === p.id}
+            onToggle={() => setOpenId((cur) => (cur === p.id ? null : p.id))}
+          />
+        ))}
       </div>
     </section>
   );
