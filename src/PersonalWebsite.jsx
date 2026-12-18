@@ -60,12 +60,13 @@ function ChessPawn({ size = 20 }) {
 // ---- Content -------------------------------------------------------
 // logo: an image in /public/logos, or null to show the initials instead.
 // fill: the logo is a full square and should cover the whole tile.
+// url: optional; clicking the logo opens the company's site in a new tab.
 const WORK = {
   current: [
-    { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: "/logos/chick-pick.png", fill: true, role: "Machine Learning Engineer" },
+    { id: "chick-pick", company: "Chick Pick", initials: "CP", logo: "/logos/chick-pick.png", fill: true, url: "https://chickpick.co/", role: "Machine Learning Engineer" },
   ],
   previous: [
-    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", role: "Discrete Structures Teaching Assistant" },
+    { id: "unb", company: "University of New Brunswick", initials: "UNB", logo: "/logos/unb.svg", url: "https://www.unb.ca/", role: "Discrete Structures Teaching Assistant" },
     { id: "german-service-center", company: "German Service Center", initials: "GSC", logo: "/logos/german-center.png", role: "Software Engineer" },
   ],
 };
@@ -173,12 +174,41 @@ function PhotoCircle() {
 
 // ---- Sections ---------------------------------------------------------
 
+// The identity card flips over to an ID-badge back with a QR code of the site. Double-click
+// it (or double-tap on a phone), or use the "Flip card" button that shows when
+// tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
+  const [flipped, setFlipped] = useState(false);
+  const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const lastTouchFlip = useRef(0);
+
+  const flip = () => {
+    window.getSelection()?.removeAllRanges(); // a double-click would select a word
+    setFlipped((f) => !f);
+  };
+  // Phones don't reliably send dblclick, so double-taps are detected here.
+  const onPointerUp = (e) => {
+    if (e.pointerType !== "touch") return;
+    const prev = lastTap.current;
+    const near = Math.abs(e.clientX - prev.x) < 30 && Math.abs(e.clientY - prev.y) < 30;
+    if (e.timeStamp - prev.t < 320 && near) {
+      lastTap.current = { t: 0, x: 0, y: 0 };
+      lastTouchFlip.current = e.timeStamp;
+      flip();
+    } else {
+      lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
+  };
+  const onDoubleClick = (e) => {
+    if (e.timeStamp - lastTouchFlip.current < 600) return; // already flipped by the double-tap
+    flip();
+  };
+
   return (
     <section className="hero" id="hero">
       <PhotoCircle />
       <div className="hero-info">
-        {/* Sits above the card's top-right corner, clear of the card. */}
+        {/* Above the card's top-right corner; the page's top-right corner on phones. */}
         <button
           className="theme-toggle"
           data-magnetic="0.35"
@@ -187,18 +217,29 @@ function Hero({ theme, onToggleTheme }) {
         >
           {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
         </button>
-        <div className="hero-eyebrow"></div>
-        <h1>
-          <span className="visually-hidden">Khaled Al Tamimi</span>
-          <Signature />
-        </h1>
-        <p className="hero-tagline">
-          {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
-        </p>
-        <div className="fact-row">
-          <span>Fredericton, NB</span>
-          <span>{num("BCS '27, UNB")}</span>
+        <div className={`id-card${flipped ? " is-flipped" : ""}`} onDoubleClick={onDoubleClick} onPointerUp={onPointerUp}>
+          <div className="id-face id-front" inert={flipped}>
+            <div className="hero-eyebrow"></div>
+            <h1>
+              <span className="visually-hidden">Khaled Al Tamimi</span>
+              <Signature />
+            </h1>
+            <p className="hero-tagline">
+              {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
+            </p>
+            <div className="fact-row">
+              <span>Fredericton, NB</span>
+              <span>{num("BCS '27, UNB")}</span>
+            </div>
+          </div>
+          <div className="id-face id-back" inert={!flipped}>
+            <img className="id-qr" src="/qr.svg" alt="QR code linking to khaled-al-tamimi.vercel.app" width="132" height="132" />
+            <div className="id-back-text">KHALED AL TAMIMI</div>
+          </div>
         </div>
+        <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
+          Flip card
+        </button>
       </div>
     </section>
   );
@@ -206,14 +247,17 @@ function Hero({ theme, onToggleTheme }) {
 
 function CompanyLogo({ job }) {
   const [errored, setErrored] = useState(false);
+  const className = `company-logo${job.fill ? " fill" : ""}${job.url ? " is-link" : ""}`;
+  const content = job.logo && !errored ? (
+    <img src={job.logo} alt={job.company} onError={() => setErrored(true)} />
+  ) : (
+    <span className="company-initials" role="img" aria-label={job.company}>{job.initials}</span>
+  );
+  if (!job.url) return <span className={className} title={job.company}>{content}</span>;
   return (
-    <span className={`company-logo${job.fill ? " fill" : ""}`} title={job.company}>
-      {job.logo && !errored ? (
-        <img src={job.logo} alt={job.company} onError={() => setErrored(true)} />
-      ) : (
-        <span className="company-initials" role="img" aria-label={job.company}>{job.initials}</span>
-      )}
-    </span>
+    <a className={className} href={job.url} target="_blank" rel="noopener noreferrer" title={`${job.company} (opens in a new tab)`}>
+      {content}
+    </a>
   );
 }
 

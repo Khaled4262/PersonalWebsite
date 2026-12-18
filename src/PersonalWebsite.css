@@ -3,49 +3,50 @@
    Fonts are loaded by the <link> tags in index.html. */
 
 :root {
-  --bg: #000000;
-  --bg-raised: #1a1620;
-  --ink: #ece8f2;
-  --ink-dim: #9089a1;
-  --line: #292330;
-  --line-bright: #3a3345;
-  --accent: #9d8cdb;
-  --accent-dim: #6f63a0;
-  --on-accent: #0b0910; /* text/icons on a filled accent button */
-  /* Highlight: the second colour, never used for text. Only fills, rings
-     and dots (Resume, card hover ring, a few background dots). Muted gold
-     in dark mode. All headings, labels and links use --accent. */
-  --highlight: #d4af5a;
-  --on-highlight: #0b0910;
-  --glow: 157, 140, 219; /* rgb of --accent, for shadows and button glows */
-  --initials: #7c4dd9; /* company initials on their white logo tile */
-  --dot: rgba(255, 255, 255, 0.85);
-  --dot-tint: rgba(212, 175, 90, 0.6);
+  /* Dark: deep charcoal, electric violet as the main colour (headings,
+     labels, links, signature, button glows), acid lime only as a fill
+     (Resume button, a few dots). Pure #8F00FF violet is 3.2:1 on charcoal,
+     so text uses a brighter violet from the same family (5.4:1). */
+  --bg: #121214;
+  --bg-raised: #1c1c21;
+  --ink: #ececf1;
+  --ink-dim: #9a9aa8;
+  --line: #2a2a31;
+  --line-bright: #3a3a44;
+  --accent: #a16bff;
+  --accent-dim: #6d3fd6;
+  --on-accent: #121214; /* text/icons on a filled accent button */
+  /* Highlight: never used for text. It tints a few dots and is the outline +
+     glow a button gets on hover. Acid lime in dark mode, bright pink in light. */
+  --highlight: #c6ff00;
+  --glow: 161, 107, 255; /* rgb of --accent, for shadows and button glows */
+  --highlight-glow: 198, 255, 0;
+  --initials: #5b2ee0; /* company initials on their white logo tile */
+  --dot: rgba(236, 236, 241, 0.7);
+  --dot-tint: rgba(198, 255, 0, 0.75);
   --dot-size: 1.5px;
   --dot-gap: 22px;
 }
 
 :root[data-theme="light"] {
-  /* Light mode: blush white page, white panels, pink as the main colour.
-     Watermelon #FC75B4 is only 2.5:1 on white, too faint for text, so
-     headings, labels and links use a deeper pink from the same family
-     (#CC2E7E, 4.7:1) and body text is a dark plum. Watermelon itself fills
-     the Resume button and tints the dots. */
-  --bg: #fff6fa;
+  /* Light: crisp cool cloud white page (no warm tint), white panels, hot pink
+     as the main colour (#D6006F, 4.9:1 on the page), near-black body text.
+     A brighter pink is the hover outline/glow and tints a few dots. */
+  --bg: #f7f9fc;
   --bg-raised: #ffffff;
-  --ink: #3a1b2c;
-  --ink-dim: #7a5c6d;
-  --line: #f6dbe8;
-  --line-bright: #efc6da;
-  --accent: #cc2e7e;
-  --accent-dim: #e58ab6;
+  --ink: #16161d;
+  --ink-dim: #5d5f6b;
+  --line: #e3e7ee;
+  --line-bright: #d2d8e2;
+  --accent: #d6006f;
+  --accent-dim: #f07ab3;
   --on-accent: #ffffff;
-  --highlight: #fc75b4;
-  --on-highlight: #3a0f24;
-  --glow: 204, 46, 126;
-  --initials: #cc2e7e;
-  --dot: rgba(122, 92, 109, 0.45);
-  --dot-tint: rgba(252, 117, 180, 0.9);
+  --highlight: #ff2d87;
+  --glow: 214, 0, 111;
+  --highlight-glow: 255, 45, 135;
+  --initials: #d6006f;
+  --dot: rgba(22, 22, 29, 0.32);
+  --dot-tint: rgba(255, 45, 135, 0.8);
 }
 
 html, body { background: var(--bg); }
@@ -148,14 +149,66 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   font-size: 52px;
   color: var(--accent);
 }
-.hero-info { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-info { flex: 1; position: relative; display: flex; }
+
+/* ---- Identity card: flips to an ID-badge back (see Hero in the JSX) ---- */
+.id-card {
+  position: relative;
+  flex: 1;
+  display: grid; /* both faces share one cell, so the card is as tall as the taller face */
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  touch-action: manipulation; /* no double-tap zoom, so double-tap can flip */
+  cursor: default;
+}
+.id-card.is-flipped { transform: perspective(1400px) rotateY(180deg); }
+.id-card:not(.is-flipped) { transform: perspective(1400px) rotateY(0deg); }
 /* Solid panel so the text floats on the dotted background instead of sitting in it. */
-.hero-info {
+.id-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   padding: 20px 26px;
   border-radius: 20px;
   background: var(--bg-raised);
   box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1px var(--line-bright);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
+.id-back { transform: rotateY(180deg); gap: 10px; }
+/* QR code (links to the site), dark on white in both themes so phones can scan it. */
+.id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
+.id-back-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .id-card { transition: none; }
+}
+/* Keyboard way to flip: hidden until it gets focus. */
+.flip-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.flip-btn:focus-visible { opacity: 1; pointer-events: auto; }
 .hero-eyebrow { font-size: 13.5px; color: var(--accent); margin-bottom: 10px; }
 .hero h1 { font-size: clamp(32px, 4.6vw, 46px); }
 .hero-tagline { margin-top: 12px; max-width: 42ch; color: var(--ink-dim); font-size: 16px; }
@@ -219,6 +272,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 .tl-job.is-current .company-logo { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--glow), 0.5); }
 .company-logo img { width: 80%; height: 80%; object-fit: contain; }
+.company-logo.is-link { transition: transform 0.15s ease; }
+.company-logo.is-link:hover { transform: translateY(-2px) scale(1.04); }
 .company-logo.fill img { width: 100%; height: 100%; object-fit: cover; }
 .company-initials {
   font-family: 'Unbounded', sans-serif;
@@ -326,10 +381,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   font-weight: 700;
   padding: 12px 24px;
   min-height: 52px;
-  background: var(--highlight);
-  color: var(--on-highlight);
 }
-.site .resume-link:hover { background: var(--highlight); color: var(--on-highlight); filter: brightness(1.08); }
 
 /* ---- Magnetic buttons (see useMagnetic in PersonalWebsite.jsx) ---- */
 .site [data-magnetic] {
@@ -387,6 +439,9 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 
 @media (max-width: 700px) {
   .hero { flex-direction: column; gap: 18px; }
+  .hero-info { align-self: stretch; }
+  /* On phones the theme button sits in the page's top-right corner. */
+  .theme-toggle { position: fixed; top: 16px; right: 16px; bottom: auto; z-index: 30; }
   .photo-circle { width: 120px; height: 120px; min-width: 120px; }
   .project-grid { grid-template-columns: 1fr; gap: 12px; }
 }
@@ -451,10 +506,11 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   .odo-strip { transition: none; transform: translateY(calc((10 + var(--d)) * -1.25em)); }
 }
 
-/* Every button gets an outline and underglow in the main colour. */
+/* Every button (Resume included, styled like the rest) gets an outline and
+   underglow in the main colour, and a lime highlight glow on hover. */
 .theme-toggle, .icon-link, .site .resume-link, .project-card {
-  box-shadow: 0 0 0 1.5px var(--accent), 0 6px 18px -4px rgba(var(--glow), 0.55);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 6px 20px -4px rgba(var(--glow), 0.7);
 }
 .theme-toggle:hover, .icon-link:hover, .site .resume-link:hover, .project-card:hover, .project-card.open {
-  box-shadow: 0 0 0 1.5px var(--accent), 0 10px 26px -4px rgba(var(--glow), 0.75);
+  box-shadow: 0 0 0 1.5px var(--highlight), 0 0 0 4px rgba(var(--glow), 0.35), 0 10px 28px -4px rgba(var(--highlight-glow), 0.55);
 }
