@@ -23,6 +23,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Download, Check, Sun, Moon } from "lucide-react";
 import "./PersonalWebsite.css";
+import Signature from "./Signature.jsx";
 
 function Github({ size = 20 }) {
   return (
@@ -155,7 +156,10 @@ function Hero() {
       <PhotoCircle />
       <div className="hero-info">
         <div className="hero-eyebrow"></div>
-        <h1>Khaled Al Tamimi</h1>
+        <h1>
+          <span className="visually-hidden">Khaled Al Tamimi</span>
+          <Signature />
+        </h1>
         <p className="hero-tagline">
           4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.
         </p>

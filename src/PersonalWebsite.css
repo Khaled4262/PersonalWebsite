@@ -444,3 +444,40 @@ footer {
   .hero { flex-direction: column; align-items: flex-start; text-align: left; }
   .project-grid { grid-template-columns: 1fr; }
 }
+
+/* Signature: replaces the name heading in the hero card. The ink path is
+   revealed by a mask of pen strokes; pathLength="1" on each stroke means a
+   dash of 1 always covers the whole stroke, so the dash offset animates it. */
+.signature {
+  display: block;
+  width: 9.9em; /* same width as the name set in the heading font */
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.signature-ink { fill: currentColor; }
+.signature mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 36;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation-name: sig-draw;
+  animation-timing-function: cubic-bezier(.45,.05,.55,.95);
+  animation-fill-mode: forwards;
+}
+@keyframes sig-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .signature mask path { animation: none; stroke-dashoffset: 0; }
+}
+.sig-s1 { animation-duration: 0.16s; animation-delay: 0.25s; }
+.sig-s2 { animation-duration: 0.96s; animation-delay: 0.48s; }
+.sig-s3 { animation-duration: 0.16s; animation-delay: 1.51s; }
+.sig-s4 { animation-duration: 0.27s; animation-delay: 1.74s; }
+.sig-s5 { animation-duration: 0.16s; animation-delay: 2.08s; }
+.sig-s6 { animation-duration: 0.16s; animation-delay: 2.31s; }
+.sig-s7 { animation-duration: 0.50s; animation-delay: 2.54s; }
+.sig-s8 { animation-duration: 0.06s; animation-delay: 3.11s; }
+.sig-s9 { animation-duration: 0.06s; animation-delay: 3.22s; }
