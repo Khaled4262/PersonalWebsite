@@ -238,8 +238,7 @@ function Hero({ theme, onToggleTheme }) {
               {num("Computer Science student at UNB, specializing in Machine Learning and Cybersecurity.")}
             </p>
             <div className="fact-row">
-              <span>Fredericton, NB</span>
-              <span>{num("BCS '27, UNB")}</span>
+              <span>{num("BCS '28, UNB")}</span>
             </div>
           </div>
           <div className="id-face id-back" inert={!flipped}>
