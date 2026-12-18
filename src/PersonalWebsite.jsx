@@ -21,7 +21,7 @@
  */
 
 import { useState, useEffect } from "react";
-import { Download, ArrowLeft, ArrowRight, Sun, Moon } from "lucide-react";
+import { Download, Sun, Moon } from "lucide-react";
 import "./PersonalWebsite.css";
 
 function Github({ size = 20 }) {
@@ -198,115 +198,100 @@ function Work() {
   );
 }
 
-function ProjectCard({ p }) {
+function TechTags({ tech }) {
   return (
-    <div className={`project-row ${p.status === "Complete" ? "status-complete" : "status-progress"}`}>
-      <div>
-        <div className="project-name">{p.name}</div>
-        <div className="project-full">{p.full}</div>
-        <span className="project-status" style={{ color: STATUS_COLORS[p.status] || "var(--ink-dim)" }}>
-          {p.status}
-        </span>
-      </div>
-      <div>
-        <p className="project-summary">{p.summary}</p>
-        <div className="tech-tags">
-          {p.tech.map((t) => {
-            const color = TECH_COLORS[t] || "#9089a1";
-            return (
-              <span
-                className="tech-tag"
-                key={t}
-                style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
-              >
-                {t}
-              </span>
-            );
-          })}
-        </div>
-        {p.link && (
-          <a className="project-link" href={p.link} target="_blank" rel="noopener noreferrer">
-            View on GitHub
-          </a>
-        )}
-      </div>
+    <div className="tech-tags">
+      {tech.map((t) => {
+        const color = TECH_COLORS[t] || "#9089a1";
+        return (
+          <span
+            className="tech-tag"
+            key={t}
+            style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
+          >
+            {t}
+          </span>
+        );
+      })}
     </div>
   );
 }
 
-function Projects({ current, phase, onPrev, onNext, onOpenLibrary }) {
+// One card in the projects grid. Collapsed it shows the name, title and
+// status; open, it grows in place into a square and shows the rest.
+function ProjectCard({ p, open, onToggle }) {
+  const headId = `project-${p.id}-head`;
+  const bodyId = `project-${p.id}-body`;
+  return (
+    <div className="project-cell">
+      <article
+        className={`project-card${open ? " open" : ""}`}
+        onClick={(e) => {
+          // Let the GitHub link work without also toggling the card.
+          if (e.target.closest("a")) return;
+          // The header button handles its own clicks (and Enter/Space).
+          if (e.target.closest(".project-card-head")) return;
+          onToggle();
+        }}
+      >
+        <button
+          type="button"
+          className="project-card-head"
+          id={headId}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={onToggle}
+        >
+          <span className="project-name">{p.name}</span>
+          <span className="project-full">{p.full}</span>
+          <span className="project-status" style={{ color: STATUS_COLORS[p.status] || "var(--ink-dim)" }}>
+            {p.status}
+          </span>
+        </button>
+        <div className="project-card-body" id={bodyId} role="region" aria-labelledby={headId} inert={!open}>
+          <div className="project-card-body-inner">
+            <p className="project-summary">{p.summary}</p>
+            <TechTags tech={p.tech} />
+            {p.link && (
+              <a className="project-link" href={p.link} target="_blank" rel="noopener noreferrer">
+                View on GitHub
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function Projects() {
+  const [openId, setOpenId] = useState(null);
+
+  const onKeyDown = (e) => {
+    if (e.key !== "Escape" || !openId) return;
+    e.preventDefault();
+    const id = openId;
+    setOpenId(null);
+    document.getElementById(`project-${id}-head`)?.focus();
+  };
+
   return (
     <section id="projects">
       <div className="section-head">
         <h2>Projects</h2>
       </div>
 
-      <div className={`project-card-wrap ${phase}`}>
-        <ProjectCard p={PROJECTS[current]} />
-      </div>
-
-      <div className="project-controls">
-        <div className="arrow-group">
-          <button className="arrow-btn" onClick={onPrev} aria-label="Previous project">
-            <ArrowLeft size={20} strokeWidth={2.75} />
-          </button>
-          <button className="arrow-btn" onClick={onNext} aria-label="Next project">
-            <ArrowRight size={20} strokeWidth={2.75} />
-          </button>
-        </div>
-        <button className="library-btn" onClick={onOpenLibrary}>
-          Project library
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function LibraryPage({ onHome }) {
-  return (
-    <div className="library-page">
-      <button className="home-btn" onClick={onHome}>Home</button>
-      <h2>Project library</h2>
-      <div className="library-list">
+      <div className="project-grid" onKeyDown={onKeyDown}>
         {PROJECTS.map((p) => (
-          <div
-            className="library-card"
+          <ProjectCard
             key={p.id}
-            onClick={() => p.link && window.open(p.link, "_blank", "noopener,noreferrer")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && p.link) window.open(p.link, "_blank", "noopener,noreferrer");
-            }}>
-            <div>
-              <div className="project-name">{p.name}</div>
-              <div className="project-full">{p.full}</div>
-              <span className="project-status" style={{ color: STATUS_COLORS[p.status] || "var(--ink-dim)" }}>
-                {p.status}
-              </span>
-            </div>
-            <div>
-              <p className="project-summary">{p.summary}</p>
-              <div className="tech-tags">
-                {p.tech.map((t) => {
-                  const color = TECH_COLORS[t] || "#9089a1";
-                  return (
-                    <span
-                      className="tech-tag"
-                      key={t}
-                      style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
-                    >
-                      {t}
-                    </span>
-                  );
-                })}
-              </div>
-              {p.link && <span className="project-link">View on GitHub →</span>}
-            </div>
-          </div>
+            p={p}
+            open={openId === p.id}
+            onToggle={() => setOpenId((cur) => (cur === p.id ? null : p.id))}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -341,9 +326,6 @@ function Contact() {
 export default function PersonalWebsite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [page, setPage] = useState("home"); // "home" | "library"
-  const [currentProject, setCurrentProject] = useState(0);
-  const [cardPhase, setCardPhase] = useState("idle"); // "idle" | "leaving" | "entering"
   const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
@@ -361,77 +343,39 @@ export default function PersonalWebsite() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const nextProject = () => {
-    setCardPhase("leaving");
-    setTimeout(() => {
-      setCurrentProject((c) => (c + 1) % PROJECTS.length);
-      setCardPhase("entering");
-      setTimeout(() => setCardPhase("idle"), 20);
-    }, 280);
-  };
-
-  const prevProject = () => {
-    setCardPhase("leaving");
-    setTimeout(() => {
-      setCurrentProject((c) => (c - 1 + PROJECTS.length) % PROJECTS.length);
-      setCardPhase("entering");
-      setTimeout(() => setCardPhase("idle"), 20);
-    }, 280);
-  };
-
   return (
     <div className="site">
-      {page === "library" ? (
-        <LibraryPage
-          onHome={() => {
-            setPage("home");
-            window.scrollTo(0, 0);
-          }}
-        />
-      ) : (
-        <>
-          <nav className={`nav${scrolled ? " scrolled" : ""}`}>
-            <div className="nav-links">
-              {NAV.map((n) => (
-                <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
-              ))}
-            </div>
-            <button
-              className="theme-toggle"
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
-            </button>
-            <button className="nav-toggle" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">
-              ☰
-            </button>
-          </nav>
-          {menuOpen && (
-            <div className="nav-mobile">
-              {NAV.map((n) => (
-                <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
-              ))}
-            </div>
-          )}
-
-          <Hero />
-          <Work />
-          <Projects
-            current={currentProject}
-            phase={cardPhase}
-            onPrev={prevProject}
-            onNext={nextProject}
-            onOpenLibrary={() => {
-              setPage("library");
-              window.scrollTo(0, 0);
-            }}
-          />
-          <Contact />
-
-          <footer>Al Tamimi Enterprises</footer>
-        </>
+      <nav className={`nav${scrolled ? " scrolled" : ""}`}>
+        <div className="nav-links">
+          {NAV.map((n) => (
+            <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
+          ))}
+        </div>
+        <button
+          className="theme-toggle"
+          onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
+        </button>
+        <button className="nav-toggle" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">
+          ☰
+        </button>
+      </nav>
+      {menuOpen && (
+        <div className="nav-mobile">
+          {NAV.map((n) => (
+            <button key={n.id} onClick={() => goTo(n.id)}>{n.label}</button>
+          ))}
+        </div>
       )}
+
+      <Hero />
+      <Work />
+      <Projects />
+      <Contact />
+
+      <footer>Al Tamimi Enterprises</footer>
     </div>
   );
 }
