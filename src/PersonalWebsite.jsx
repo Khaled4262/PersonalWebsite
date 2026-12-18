@@ -21,7 +21,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Sun, Moon } from "lucide-react";
+import { Download, Check, Sun, Moon } from "lucide-react";
 import "./PersonalWebsite.css";
 
 function Github({ size = 20 }) {
@@ -295,6 +295,84 @@ function Projects() {
   );
 }
 
+// Hold-to-download: press and hold (mouse, touch, or Enter/Space) and the
+// button fills up; when it's full the download starts. Letting go early
+// cancels it. A quick click just shows "Hold to download".
+const HOLD_MS = 800;
+
+function HoldToDownload({ href, children }) {
+  const ref = useRef(null);
+  const timer = useRef(0);
+  const allowClick = useRef(false);
+  const [state, setState] = useState("idle"); // "idle" | "holding" | "hint" | "done"
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const start = () => {
+    if (state === "holding" || state === "done") return;
+    setState("holding");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      allowClick.current = true;
+      ref.current?.click(); // the real download, via the link's own href/download
+      setState("done");
+      timer.current = setTimeout(() => setState("idle"), 1600);
+    }, HOLD_MS);
+  };
+
+  const cancel = (showHint) => {
+    if (state !== "holding") return;
+    clearTimeout(timer.current);
+    setState(showHint ? "hint" : "idle");
+    if (showHint) timer.current = setTimeout(() => setState("idle"), 1400);
+  };
+
+  const isHoldKey = (e) => e.key === "Enter" || e.key === " ";
+
+  return (
+    <a
+      ref={ref}
+      className={`icon-link resume-link hold-btn is-${state}`}
+      href={href}
+      download
+      aria-describedby="resume-hold-hint"
+      style={{ "--hold-ms": `${HOLD_MS}ms` }}
+      onClick={(e) => {
+        // Only the click we fire ourselves (after a full hold) goes through.
+        if (allowClick.current) {
+          allowClick.current = false;
+          return;
+        }
+        e.preventDefault();
+      }}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        start();
+      }}
+      onPointerUp={() => cancel(true)}
+      onPointerLeave={() => cancel(false)}
+      onPointerCancel={() => cancel(false)}
+      onContextMenu={(e) => e.preventDefault()} // long-press menu on phones
+      onKeyDown={(e) => {
+        if (!isHoldKey(e)) return;
+        e.preventDefault(); // stop Enter's instant click and Space's page scroll
+        if (!e.repeat) start();
+      }}
+      onKeyUp={(e) => {
+        if (isHoldKey(e)) cancel(true);
+      }}
+      onBlur={() => cancel(false)}
+    >
+      <span className="hold-fill" aria-hidden="true" />
+      {state === "done" ? <Check size={18} /> : <Download size={18} />}
+      <span>{state === "hint" ? "Hold to download" : state === "done" ? "Downloading" : children}</span>
+      <span id="resume-hold-hint" className="visually-hidden">
+        Press and hold to download
+      </span>
+    </a>
+  );
+}
+
 // Hick's law: one obvious main action (Resume), one secondary (GitHub),
 // and the email addresses as a quieter line underneath.
 function Contact() {
@@ -304,10 +382,7 @@ function Contact() {
         <h2>Contact</h2>
       </div>
       <div className="contact-actions">
-        <a className="icon-link resume-link" href={RESUME_URL} download>
-          <Download size={18} />
-          <span>Resume</span>
-        </a>
+        <HoldToDownload href={RESUME_URL}>Resume</HoldToDownload>
         <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <Github size={22} />
         </a>
