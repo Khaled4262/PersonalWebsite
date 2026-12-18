@@ -58,20 +58,6 @@ function ChessPawn({ size = 20 }) {
 }
 
 // ---- Content -------------------------------------------------------
-const TECH_COLORS = {
-  "Machine Learing": "#0ba160",
-  "Python": "#6fa8dc",
-  "AES-256-CBC": "#e0a458",
-  "SHA-256": "#e0a458",
-  "React": "#7fd1d1",
-  "RBAC": "#8fbf8f",
-  "Session security": "#8fbf8f",
-  "Anomaly detection": "#9d8cdb",
-  "Time-series forecasting": "#9d8cdb",
-  "JavaScript": "#e0c95e",
-  "Browser Extension": "#e08a8a",
-};
-
 // logo: an image in /public/logos, or null to show the initials instead.
 // fill: the logo is a full square and should cover the whole tile.
 const WORK = {
@@ -131,6 +117,47 @@ const RESUME_URL = "/resume.pdf"; // replace with your actual file in /public
 
 // ---- Small building blocks ------------------------------------------
 
+// Odometer: each digit is a strip of 0-9 (twice) that rolls up to its value
+// the first time the number scrolls into view. Screen readers get the plain
+// number. Every number on the page goes through num() below.
+const STRIP = "01234567890123456789".split("");
+
+function Odometer({ value }) {
+  const ref = useRef(null);
+  const [rolled, setRolled] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return setRolled(true);
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setRolled(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <span className={`odometer${rolled ? " is-rolled" : ""}`} ref={ref}>
+      <span className="visually-hidden">{value}</span>
+      <span className="odo-digits" aria-hidden="true">
+        {[...value].map((d, i) => (
+          <span className="odo-digit" key={i} style={{ "--d": Number(d), "--i": i }}>
+            <span className="odo-strip">
+              {STRIP.map((n, k) => <span key={k}>{n}</span>)}
+            </span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+// Splits text so every run of digits becomes an Odometer.
+function num(text) {
+  return text.split(/(\d+)/).map((part, i) => (i % 2 ? <Odometer key={i} value={part} /> : part));
+}
+
 function PhotoCircle() {
   const [errored, setErrored] = useState(false);
   return (
@@ -146,22 +173,31 @@ function PhotoCircle() {
 
 // ---- Sections ---------------------------------------------------------
 
-function Hero() {
+function Hero({ theme, onToggleTheme }) {
   return (
     <section className="hero" id="hero">
       <PhotoCircle />
       <div className="hero-info">
+        {/* Sits above the card's top-right corner, clear of the card. */}
+        <button
+          className="theme-toggle"
+          data-magnetic="0.35"
+          onClick={onToggleTheme}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
+        </button>
         <div className="hero-eyebrow"></div>
         <h1>
           <span className="visually-hidden">Khaled Al Tamimi</span>
           <Signature />
         </h1>
         <p className="hero-tagline">
-          4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.
+          {num("4th year Computer Science student at UNB, specializing in Cybersecurity with a strong interest in Machine Learning.")}
         </p>
         <div className="fact-row">
           <span>Fredericton, NB</span>
-          <span>BCS '27, UNB</span>
+          <span>{num("BCS '27, UNB")}</span>
         </div>
       </div>
     </section>
@@ -181,28 +217,38 @@ function CompanyLogo({ job }) {
   );
 }
 
-function JobList({ label, jobs }) {
+// Text that stands on the dotted wallpaper. Its own box is painted with the
+// page colour, so the dots stop right around the letters and show everywhere else.
+function Wall({ className = "", children }) {
+  return <span className={`wall ${className}`}>{children}</span>;
+}
+
+// One job on the timeline: logo on the line, role and company beside it.
+function Job({ job, current }) {
   return (
-    <div className="job-group">
-      <div className="job-label">{label}</div>
-      <ul className="job-list">
-        {jobs.map((j) => (
-          <li className="job" key={j.id}>
-            <CompanyLogo job={j} />
-            <span className="job-role">{j.role}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li className={`tl-job${current ? " is-current" : ""}`}>
+      <CompanyLogo job={job} />
+      <div className="tl-text">
+        <div><Wall className="tl-role">{num(job.role)}</Wall></div>
+        <div><Wall className="tl-company">{num(job.company)}</Wall></div>
+      </div>
+    </li>
   );
 }
 
 function Work() {
   return (
-    <section id="work" aria-label="Work">
-      <div className="work-card">
-        <JobList label="Currently" jobs={WORK.current} />
-        <JobList label="Previously" jobs={WORK.previous} />
+    <section id="work">
+      <h2 className="section-title"><Wall>Work</Wall></h2>
+      <div className="timeline">
+        <p className="tl-label"><Wall>Currently</Wall></p>
+        <ul className="tl-list">
+          {WORK.current.map((j) => <Job job={j} current key={j.id} />)}
+        </ul>
+        <p className="tl-label"><Wall>Previously</Wall></p>
+        <ul className="tl-list">
+          {WORK.previous.map((j) => <Job job={j} key={j.id} />)}
+        </ul>
       </div>
     </section>
   );
@@ -211,18 +257,11 @@ function Work() {
 function TechTags({ tech }) {
   return (
     <div className="tech-tags">
-      {tech.map((t) => {
-        const color = TECH_COLORS[t] || "#9089a1";
-        return (
-          <span
-            className="tech-tag"
-            key={t}
-            style={{ color, borderColor: `${color}66`, background: `linear-gradient(${color}1a, ${color}1a) var(--bg)` }}
-          >
-            {t}
-          </span>
-        );
-      })}
+      {tech.map((t) => (
+        <span className="tech-tag" key={t}>
+          {num(t)}
+        </span>
+      ))}
     </div>
   );
 }
@@ -252,12 +291,12 @@ function ProjectCard({ p, open, onToggle }) {
           aria-controls={bodyId}
           onClick={onToggle}
         >
-          <span className="project-name">{p.name}</span>
-          <span className="project-full">{p.full}</span>
+          <span className="project-name">{num(p.name)}</span>
+          <span className="project-full">{num(p.full)}</span>
         </button>
         <div className="project-card-body" id={bodyId} role="region" aria-labelledby={headId} inert={!open}>
           <div className="project-card-body-inner">
-            <p className="project-summary">{p.summary}</p>
+            <p className="project-summary">{num(p.summary)}</p>
             <TechTags tech={p.tech} />
             {p.link && (
               <a className="project-link" href={p.link} target="_blank" rel="noopener noreferrer">
@@ -284,9 +323,7 @@ function Projects() {
 
   return (
     <section id="projects">
-      <div className="section-head">
-        <h2>Projects</h2>
-      </div>
+      <h2 className="section-title"><Wall>Projects</Wall></h2>
 
       <div className="project-grid" onKeyDown={onKeyDown}>
         {PROJECTS.map((p) => (
@@ -581,18 +618,9 @@ export default function PersonalWebsite() {
 
   return (
     <div className="site">
-      <button
-        className="theme-toggle"
-        data-magnetic="0.35"
-        onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      >
-        {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
-      </button>
-
       {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
-        <Hero />
+        <Hero theme={theme} onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
         <Work />
         <Projects />
         <Contact />
