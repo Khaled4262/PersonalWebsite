@@ -449,6 +449,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .carousel-ring .project-card::after {
   content: "";
   position: absolute;
+  z-index: 2;
   inset: 0;
   border-radius: inherit;
   background: var(--bg);
@@ -474,6 +475,39 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
     background 0.15s ease, color 0.15s ease;
 }
 .project-card.open { grid-template-rows: 0fr auto 1fr 0fr; cursor: default; }
+/* Closed, a card is its project's picture with the title on a dark fade along
+   the bottom; opening it fades the picture out and the details in. */
+.project-card { position: relative; }
+.carousel-ring .project-card:has(.project-cover):not(.open) { grid-template-rows: 1fr auto 0fr 0fr; }
+.project-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.project-card.open .project-cover { opacity: 0; }
+.project-card:has(.project-cover) .project-card-head { position: relative; z-index: 1; }
+.project-card:has(.project-cover):not(.open) .project-card-head {
+  align-items: flex-start;
+  text-align: left;
+  padding: 44px 20px 16px;
+  color: #fff;
+  background: linear-gradient(to top, rgba(10, 10, 14, 0.92) 0%, rgba(10, 10, 14, 0.75) 55%, rgba(10, 10, 14, 0) 100%);
+}
+.project-card:has(.project-cover):not(.open) .project-full { color: rgba(255, 255, 255, 0.82); }
+.project-card-body, .project-spacer { position: relative; z-index: 1; }
+/* Hovering a closed picture card zooms the picture a touch instead of filling it. */
+.project-card.is-active:has(.project-cover):not(.open):hover { background: var(--bg-raised); color: var(--ink); }
+.project-card.is-active:has(.project-cover):not(.open):hover .project-cover { transform: scale(1.04); }
+.project-card.is-active:has(.project-cover):not(.open):hover .project-full { color: rgba(255, 255, 255, 0.9); opacity: 1; }
 /* Hovering the closed front card fills it with the main colour, the same as
    the buttons. An open card stays plain so its details are easy to read. */
 .project-card.is-active:not(.open):hover { background: var(--accent); color: var(--on-accent); }
@@ -515,8 +549,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   user-select: none;
   -webkit-user-drag: none;
 }
-:root[data-theme="light"] .project-shot.only-dark,
-:root:not([data-theme="light"]) .project-shot.only-light { display: none; }
+:root[data-theme="light"] .only-dark,
+:root:not([data-theme="light"]) .only-light { display: none; }
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
 /* The "</>" GitHub button: a round icon button like the contact ones. */

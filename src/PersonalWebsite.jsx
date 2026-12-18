@@ -597,6 +597,7 @@ function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
         onToggle();
       }}
     >
+      {p.shot && <ProjectShot shot={p.shot} cover />}
       <span className="project-spacer" />
       <button
         type="button"
@@ -622,16 +623,18 @@ function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
 // a large WebP, so phones load the small one and sharp screens the large
 // one. width/height keep its space reserved before it loads. A themed shot
 // has a -light and a -dark version and shows the one matching the site.
-function ProjectShot({ shot }) {
+// cover: the same picture filling a closed card behind its title (decorative,
+// so screen readers skip it; the open card's copy carries the description).
+function ProjectShot({ shot, cover = false }) {
   const img = (suffix, className) => (
     <img
-      className={`project-shot${className ? ` ${className}` : ""}`}
+      className={`${cover ? "project-cover" : "project-shot"}${className ? ` ${className}` : ""}`}
       src={`/projects/${shot.file}${suffix}-${shot.sizes[0]}.webp`}
       srcSet={shot.sizes.map((w) => `/projects/${shot.file}${suffix}-${w}.webp ${w}w`).join(", ")}
-      sizes="(max-width: 640px) 90vw, 592px"
+      sizes={cover ? "(max-width: 640px) 84vw, 376px" : "(max-width: 640px) 90vw, 592px"}
       width={shot.w}
       height={shot.h}
-      alt={shot.alt}
+      alt={cover ? "" : shot.alt}
       loading="lazy"
       decoding="async"
       draggable="false"
