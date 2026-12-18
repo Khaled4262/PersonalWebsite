@@ -80,6 +80,7 @@ const PROJECTS = [
       "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
     tech: ["Machine Learing", "Python", "Docker", "AWS"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
+    shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
   },
   {
     id: "githealth",
@@ -89,6 +90,7 @@ const PROJECTS = [
       "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
     tech: ["React", "JavaScript", "Browser Extension"],
     link: "https://github.com/Khaled4262/githealth",
+    shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
   },
   {
     id: "gitwall",
@@ -98,6 +100,7 @@ const PROJECTS = [
       "A free live wallpaper player for Windows 10 and 11 that plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor. Shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery, all in a 2 MB download.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
+    shot: { file: "gitwall", sizes: [640, 840], w: 840, h: 700, alt: "gitwall's window, choosing a live wallpaper for each display" },
   },
   {
     id: "gradevault",
@@ -107,6 +110,7 @@ const PROJECTS = [
       "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
+    shot: { file: "gradevault", sizes: [640, 1280], w: 1280, h: 592, alt: "GradeVault's admin panel listing users with their roles and status" },
   },
 ];
 
@@ -330,7 +334,8 @@ function playCapture(fromTap = false) {
 }
 
 // The Chess.com button: a round pawn that grows into a pill with the live
-// rapid rating on hover or keyboard focus (always shown on touch screens).
+// rapid rating on hover or keyboard focus. On touch screens the first tap
+// shows the rating (for 6s) and a second tap opens Chess.com.
 // The rating is fetched fresh (no browser cache) when the page loads and
 // again each time the button is hovered or focused, at most every 10s.
 // If it can't be loaded the button stays a plain link.
@@ -338,6 +343,9 @@ const RATING_REFRESH_MS = 10000;
 
 function ChessButton() {
   const [rating, setRating] = useState(null);
+  const [revealed, setRevealed] = useState(false); // phones: shown after a tap on the pawn
+  const hideTimer = useRef(0);
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
   const lastFetch = useRef(0);
   const ctrl = useRef(null);
 
@@ -363,7 +371,7 @@ function ChessButton() {
 
   return (
     <a
-      className={`icon-link chess-link${rating ? " has-rating" : ""}`}
+      className={`icon-link chess-link${rating ? " has-rating" : ""}${revealed ? " is-revealed" : ""}`}
       href={CHESS_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -373,6 +381,15 @@ function ChessButton() {
         if (e.pointerType === "mouse") playCapture();
       }}
       onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
+      onClick={(e) => {
+        // Phones: the first tap on the pawn shows the rating; the next one opens Chess.com.
+        if (!rating || revealed || !window.matchMedia("(hover: none)").matches) return;
+        e.preventDefault();
+        refresh();
+        setRevealed(true);
+        clearTimeout(hideTimer.current);
+        hideTimer.current = setTimeout(() => setRevealed(false), 6000);
+      }}
       onFocus={refresh}
     >
       <ChessPawn size={22} />
@@ -601,9 +618,38 @@ function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
   );
 }
 
+// A project's screenshot (public/projects/<file>-<width>.webp): a small and
+// a large WebP, so phones load the small one and sharp screens the large
+// one. width/height keep its space reserved before it loads. A themed shot
+// has a -light and a -dark version and shows the one matching the site.
+function ProjectShot({ shot }) {
+  const img = (suffix, className) => (
+    <img
+      className={`project-shot${className ? ` ${className}` : ""}`}
+      src={`/projects/${shot.file}${suffix}-${shot.sizes[0]}.webp`}
+      srcSet={shot.sizes.map((w) => `/projects/${shot.file}${suffix}-${w}.webp ${w}w`).join(", ")}
+      sizes="(max-width: 640px) 90vw, 592px"
+      width={shot.w}
+      height={shot.h}
+      alt={shot.alt}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  );
+  if (!shot.themed) return img("");
+  return (
+    <>
+      {img("-dark", "only-dark")}
+      {img("-light", "only-light")}
+    </>
+  );
+}
+
 function ProjectDetails({ p }) {
   return (
     <div className="project-card-body-inner">
+      {p.shot && <ProjectShot shot={p.shot} />}
       <p className="project-summary">{num(p.summary)}</p>
       <TechTags tech={p.tech} />
       {p.link && (

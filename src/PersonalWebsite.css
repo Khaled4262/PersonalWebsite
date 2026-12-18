@@ -23,28 +23,31 @@
   --highlight-glow: 198, 255, 0;
   --initials: #5b2ee0; /* company initials on their white logo tile */
   --dot: rgba(236, 236, 241, 0.7);
-  --dot-tint: rgba(198, 255, 0, 0.75);
+  --dot-tint: rgba(161, 107, 255, 0.85); /* a few dots in the main violet */
+  --bubble: 161, 107, 255;
   --dot-size: 1.5px;
   --dot-gap: 22px;
 }
 
 :root[data-theme="light"] {
-  /* Light: crisp cool cloud white page (no warm tint), white panels, hot pink
-     as the main colour (#D6006F, 4.9:1 on the page), near-black body text.
-     A brighter pink is the hover outline/glow and tints a few dots. */
-  --bg: #f7f9fc;
-  --bg-raised: #ffffff;
+  /* Light, dimmed 25%: the cool cloud white (no warm tint) and the panels are
+     a quarter darker than pure white so the page doesn't glare. Text colours
+     are deepened to stay readable on it: the main pink is a deep raspberry
+     (4.5:1 on the page), and the bright pink stays for glows and dots. */
+  --bg: #b9bcc2;
+  --bg-raised: #c5c8ce;
   --ink: #16161d;
-  --ink-dim: #5d5f6b;
-  --line: #e3e7ee;
-  --line-bright: #d2d8e2;
-  --accent: #d6006f;
-  --accent-dim: #f07ab3;
+  --ink-dim: #40424a;
+  --line: #a9adb4;
+  --line-bright: #9aa0a9;
+  --accent: #98004f;
+  --accent-dim: #d6006f;
   --on-accent: #ffffff;
   --highlight: #ff2d87;
   --glow: 214, 0, 111;
   --highlight-glow: 255, 45, 135;
-  --initials: #d6006f;
+  --initials: #d6006f; /* on the white logo tiles */
+  --bubble: 255, 45, 135;
   --dot: rgba(22, 22, 29, 0.32);
   --dot-tint: rgba(255, 45, 135, 0.8);
 }
@@ -142,7 +145,7 @@ html, body { background: var(--bg); }
 /* One spacing scale on every screen: 32px between sections (16px padding
    above and below each), 16px from a section title to its content, and the
    same room under the last section as above the first. */
-section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width: calc(700px + 2 * var(--pad-x)); margin: 0 auto; }
+section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width: calc(800px + 2 * var(--pad-x)); margin: 0 auto; }
 .stretch { padding: clamp(52px, 8vw, 64px) 0; }
 
 .hero {
@@ -212,7 +215,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 .id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 /* Chess.com: a round pawn button that grows into a pill with the live rating
-   on hover or keyboard focus, and always shows it on touch screens. */
+   on hover or keyboard focus; on touch screens after a tap on the pawn. */
 .site .chess-link { min-width: 44px; min-height: 44px; height: 44px; padding: 0 11px; gap: 0; }
 .chess-rating {
   max-width: 0;
@@ -224,12 +227,13 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   transition: max-width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.2s ease, margin 0.3s ease;
 }
 .chess-rating-label { font-weight: 500; opacity: 0.8; }
-.chess-link.has-rating:hover, .chess-link.has-rating:focus-visible { transform: translateY(-2px) scale(1.06); }
-.chess-link.has-rating:hover .chess-rating,
+.chess-link.has-rating:focus-visible { transform: translateY(-2px) scale(1.06); }
 .chess-link.has-rating:focus-visible .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
-@media (hover: none) {
-  .chess-link.has-rating .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
+@media (hover: hover) {
+  .chess-link.has-rating:hover { transform: translateY(-2px) scale(1.06); }
+  .chess-link.has-rating:hover .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
 }
+.chess-link.is-revealed .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
 /* Flip hint: one quick half-turn wiggle on every load, starting once the
@@ -322,11 +326,13 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   border-radius: 2px;
   background: linear-gradient(var(--accent), var(--line-bright));
 }
+/* CURRENTLY / PREVIOUSLY: bold and a size up so they read clearly. */
 .tl-label {
   margin: 0 0 10px calc(var(--logo) + 16px);
   font-family: 'Space Mono', monospace;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -380,8 +386,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
    turns past them is clipped there. On phones the column is too narrow for
    side cards, so only the front card shows. */
 .carousel {
-  --card-w: min(330px, 47cqi);
-  --card-open-w: min(560px, 100cqi);
+  --card-w: min(376px, 47cqi);
+  --card-open-w: min(640px, 100cqi);
   container-type: inline-size;
   overflow-x: clip;
   overflow-y: visible;
@@ -498,6 +504,19 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .project-card.open .project-card-body { opacity: 1; transition-delay: 0.1s; }
 .project-card-body-inner { padding: 0 24px 18px; }
 .project-summary { font-size: 15px; margin: 0; }
+/* Project screenshot at the top of an open card. */
+.project-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 14px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line-bright), 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+:root[data-theme="light"] .project-shot.only-dark,
+:root:not([data-theme="light"]) .project-shot.only-light { display: none; }
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
 /* The "</>" GitHub button: a round icon button like the contact ones. */
@@ -742,7 +761,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 
 /* ---- Bubble (see Bubble in PersonalWebsite.jsx) ----
-   A glowing dot in the main colour on the wallpaper layer, under the content. */
+   A soft glowing orb (violet in dark mode, bright pink in light) on the
+   wallpaper layer, under the content. No white highlight: it glows, it doesn't shine. */
 .bubble {
   position: fixed;
   left: -7px;
@@ -752,8 +772,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   height: 14px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8), var(--accent) 45%, var(--accent-dim));
-  box-shadow: 0 0 12px 2px rgba(var(--glow), 0.6), 0 0 28px 8px rgba(var(--glow), 0.25);
+  background: radial-gradient(circle, rgba(var(--bubble), 1) 0%, rgba(var(--bubble), 0.85) 45%, rgba(var(--bubble), 0) 100%);
+  box-shadow: 0 0 10px 3px rgba(var(--bubble), 0.55), 0 0 26px 10px rgba(var(--bubble), 0.25);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
