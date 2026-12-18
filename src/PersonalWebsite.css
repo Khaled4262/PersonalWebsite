@@ -139,8 +139,11 @@ html, body { background: var(--bg); }
 /* Sections sit close together; the page's top and bottom get a bit more room. */
 /* One page width for every section: the hero (photo + identity card) is
    stretched to it, and Work, Projects and Contact use the same edges. */
-section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width: calc(700px + 2 * var(--pad-x)); margin: 0 auto; }
-.stretch { padding: clamp(68px, 9vw, 80px) 0 clamp(28px, 5vw, 48px); }
+/* One spacing scale on every screen: 32px between sections (16px padding
+   above and below each), 16px from a section title to its content, and the
+   same room under the last section as above the first. */
+section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width: calc(700px + 2 * var(--pad-x)); margin: 0 auto; }
+.stretch { padding: clamp(52px, 8vw, 64px) 0; }
 
 .hero {
   display: flex;
@@ -239,7 +242,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   76% { transform: perspective(1400px) rotateY(-4deg); }
 }
 /* With the wiggle the whole front fills with the main colour (violet or pink)
-   and says "Double tap me!" ("Double click me!" with a mouse): it fades in
+   and says "Double tap me!" (on every device): it fades in
    and out in 150ms and holds for about 1.2s so it can be read. */
 .id-face { position: relative; }
 .flip-hint {
@@ -257,11 +260,6 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   pointer-events: none;
   opacity: 0;
   animation: hint-fill 1.5s linear 3.6s 1 both;
-}
-.flip-hint .hint-mouse { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .flip-hint .hint-touch { display: none; }
-  .flip-hint .hint-mouse { display: inline; }
 }
 @keyframes hint-fill {
   0% { opacity: 0; }
@@ -309,7 +307,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.site .section-title { font-size: 28px; margin: 6px 0 16px; }
+.site .section-title { font-size: 28px; margin: 0 0 16px; }
 
 /* ---- Work: a timeline. The line runs through the logos, the current job's
    logo glows in the accent colour, and Previously sits under Currently. ---- */
@@ -377,8 +375,21 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
    then pushed out again), so the front card sits at its natural size. Cards
    are layered by z-index rather than 3D sorting, which Chrome gets wrong for
    cards whose edges touch. */
-.carousel { --card-w: min(400px, 82cqi); --card-open-w: min(560px, 100cqi); container-type: inline-size; }
-/* Clips the side cards at the page edge (not at the 700px column). */
+/* The wheel stays inside the page column (the hero's width): the front card
+   is sized so the side cards end at the column edges, and anything that
+   turns past them is clipped there. On phones the column is too narrow for
+   side cards, so only the front card shows. */
+.carousel {
+  --card-w: min(330px, 47cqi);
+  --card-open-w: min(560px, 100cqi);
+  container-type: inline-size;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+@media (max-width: 640px) {
+  .carousel { --card-w: 84cqi; }
+  .carousel-ring .project-card.is-side { opacity: 0; pointer-events: none; }
+}
 .site { overflow-x: clip; }
 /* As tall as the identity card (its height comes from Hero in the JSX). */
 .carousel-stage {
@@ -493,7 +504,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 .site .project-link { margin-top: 12px; padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
 
 /* Dots under the ring. */
-.carousel-controls { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
+.carousel-controls { display: flex; align-items: center; justify-content: center; margin-top: 16px; }
 .carousel-dots { display: flex; gap: 4px; }
 .carousel-dot {
   position: relative;

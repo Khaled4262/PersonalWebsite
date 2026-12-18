@@ -259,22 +259,108 @@ function LocalTime() {
   );
 }
 
+// ---- Capture sound ---------------------------------------------------------
+// A wooden "clack" for the Chess.com button, made with Web Audio (no sound
+// file, nothing for the CSP to allow): a short filtered noise burst for the
+// click of the pieces plus a falling low knock, twice in quick succession.
+// Browsers only allow sound after the visitor has clicked, tapped or typed
+// somewhere on the page, so until then hovering is silent.
+let audioCtx = null;
+
+function unlockAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+}
+
+if (typeof window !== "undefined") {
+  const once = () => {
+    unlockAudio();
+    ["pointerdown", "keydown"].forEach((t) => window.removeEventListener(t, once, true));
+  };
+  ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, once, true));
+}
+
+// Schedules the capture sound on any audio context (also used to test it offline).
+function captureSound(ctx, at = ctx.currentTime) {
+  const out = ctx.createGain();
+  out.gain.value = 0.32;
+  out.connect(ctx.destination);
+  const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.06), ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+  const hit = (t, level, pitch) => {
+    // the click: noise through a band-pass, gone in ~40ms
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 2400;
+    band.Q.value = 1.1;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(level, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    src.connect(band).connect(g).connect(out);
+    src.start(t);
+    // the body: a short triangle knock that drops in pitch
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, t + 0.07);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(level * 0.9, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(og).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  };
+  hit(at, 1, 420); // the capturing piece lands
+  hit(at + 0.05, 0.55, 300); // and knocks the captured one
+}
+
+// fromTap: called inside a tap, which is allowed to wake the audio up first.
+function playCapture(fromTap = false) {
+  if (fromTap) unlockAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === "running") return captureSound(audioCtx);
+  if (fromTap) audioCtx.resume().then(() => captureSound(audioCtx)).catch(() => {});
+  // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
+}
+
 // The Chess.com button: a round pawn that grows into a pill with the live
 // rapid rating on hover or keyboard focus (always shown on touch screens).
-// If the rating can't be loaded it stays a plain link.
+// The rating is fetched fresh (no browser cache) when the page loads and
+// again each time the button is hovered or focused, at most every 10s.
+// If it can't be loaded the button stays a plain link.
+const RATING_REFRESH_MS = 10000;
+
 function ChessButton() {
   const [rating, setRating] = useState(null);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch(CHESS_STATS_URL, { signal: ctrl.signal })
+  const lastFetch = useRef(0);
+  const ctrl = useRef(null);
+
+  const refresh = () => {
+    const now = Date.now();
+    if (now - lastFetch.current < RATING_REFRESH_MS) return;
+    lastFetch.current = now;
+    ctrl.current?.abort();
+    const c = (ctrl.current = new AbortController());
+    fetch(CHESS_STATS_URL, { signal: c.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const r = d?.chess_rapid?.last?.rating;
         if (Number.isFinite(r)) setRating(r);
       })
       .catch(() => {});
-    return () => ctrl.abort();
+  };
+
+  useEffect(() => {
+    refresh();
+    return () => ctrl.current?.abort();
   }, []);
+
   return (
     <a
       className={`icon-link chess-link${rating ? " has-rating" : ""}`}
@@ -282,6 +368,12 @@ function ChessButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={rating ? `Chess.com, rapid rating ${rating}` : "Chess.com"}
+      onPointerEnter={(e) => {
+        refresh();
+        if (e.pointerType === "mouse") playCapture();
+      }}
+      onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
+      onFocus={refresh}
     >
       <ChessPawn size={22} />
       {rating && (
@@ -304,7 +396,7 @@ function Hero({ theme, onToggleTheme }) {
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const lastTouchFlip = useRef(0);
-  // With the wiggle the whole card fills with the main colour and says "Double tap me!"
+  // With the wiggle the whole card fills with the main colour and says "Double tap me!" (on every device)
   // for a moment. Never again once the card has been flipped.
   const [hinting, setHinting] = useState(true);
   const cardRef = useRef(null);
@@ -362,8 +454,7 @@ function Hero({ theme, onToggleTheme }) {
           <div className="id-face id-front" inert={flipped}>
             {hinting && (
               <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
-                <span className="hint-touch">Double tap me!</span>
-                <span className="hint-mouse">Double click me!</span>
+                Double tap me!
               </span>
             )}
             <div className="hero-eyebrow"></div>
