@@ -87,37 +87,55 @@ html, body { background: var(--bg); }
 .site a { color: inherit; text-decoration: none; }
 .site :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Theme toggle: its own button above the hero card's top-right corner. */
+/* Theme toggle: its own button above the hero card's top-right corner (see
+   ThemeToggle in the JSX). A filled knob marks the current theme. Clicked, the
+   button stretches left into a two-icon pill, the knob slides to the other
+   theme, and the pill shrinks back to one button. */
 .theme-toggle {
-    position: absolute;
-    bottom: calc(100% + 12px);
-    right: 0;
-    z-index: 2;
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: var(--bg-raised);
-    color: var(--ink);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
-  }
-/* Invisible ring that grows the toggle's hit area past its visible edge. */
-.theme-toggle::before {
-  content: "";
   position: absolute;
-  inset: -8px;
-  border-radius: 50%;
+  bottom: calc(100% + 12px);
+  right: 0;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: var(--bg-raised);
+  color: var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: width var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1), transform 0.15s ease, box-shadow 0.15s ease,
+    background 0.15s ease;
 }
-.theme-toggle:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  transform: translateY(-2px);
-}
+.theme-toggle.is-open, .theme-toggle.is-slide { width: 84px; }
+.theme-toggle:hover { transform: translateY(-2px); }
 .theme-toggle:active { transform: translateY(0) scale(0.97); }
+.toggle-row { position: absolute; top: 0; right: 0; display: flex; width: 84px; height: 44px; padding: 2px; }
+.theme-toggle.is-turned .toggle-row { right: auto; left: 0; }
+.toggle-slot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transition: color var(--step, 230ms) ease;
+}
+.toggle-slot.is-on { color: var(--on-accent); }
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 42px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background var(--step, 230ms) ease;
+}
+.theme-toggle.is-turned .toggle-knob { left: 2px; }
+/* Only the slide animates the knob; the other moves just reorder the row behind the scenes. */
+.theme-toggle.is-slide .toggle-knob { transition: left var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1), background var(--step, 230ms) ease; }
 /* Sections sit close together; the page's top and bottom get a bit more room. */
 /* One page width for every section: the hero (photo + identity card) is
    stretched to it, and Work, Projects and Contact use the same edges. */
@@ -178,16 +196,39 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.id-back { transform: rotateY(180deg); gap: 10px; }
+/* Back: the QR code on the left; the local time and the Chess.com button beside it. */
+.id-back { transform: rotateY(180deg); flex-direction: row; justify-content: flex-start; gap: 24px; text-align: left; }
+.id-back-side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.id-time { display: grid; gap: 2px; }
+.id-time-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+/* Chess.com: a round pawn button that grows into a pill with the live rating
+   on hover or keyboard focus, and always shows it on touch screens. */
+.site .chess-link { min-width: 44px; min-height: 44px; height: 44px; padding: 0 11px; gap: 0; }
+.chess-rating {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-size: 14px;
+  font-weight: 700;
+  transition: max-width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.2s ease, margin 0.3s ease;
+}
+.chess-rating-label { font-weight: 500; opacity: 0.8; }
+.chess-link.has-rating:hover, .chess-link.has-rating:focus-visible { transform: translateY(-2px) scale(1.06); }
+.chess-link.has-rating:hover .chess-rating,
+.chess-link.has-rating:focus-visible .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
+@media (hover: none) {
+  .chess-link.has-rating .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
+}
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
-.id-back-text {
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  letter-spacing: 0.32em;
-  margin-right: -0.32em;
-  color: var(--ink);
-}
 /* Flip hint: one quick half-turn wiggle on every load, starting once the
    signature has finished drawing (about 3.3s). */
 .id-card.is-nudging { animation: id-nudge 0.7s ease-in-out 3.6s 1; }
@@ -197,48 +238,39 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   52% { transform: perspective(1400px) rotateY(12deg); }
   76% { transform: perspective(1400px) rotateY(-4deg); }
 }
-/* With the wiggle the card pulses in the theme's main colour (violet or pink). */
-.id-card.is-nudging .id-front { animation: id-pulse 0.9s ease-out 3.6s 2; }
-@keyframes id-pulse {
-  0% { box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1px var(--line-bright), 0 0 0 0 rgba(var(--glow), 0.75); }
-  35% { box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1.5px var(--accent), 0 0 0 6px rgba(var(--glow), 0.4); }
-  100% { box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1px var(--line-bright), 0 0 0 18px rgba(var(--glow), 0); }
-}
-/* "Double tap me!" (or "Double click me!" with a mouse): a pill on the card's
-   bottom edge that pops in with the wiggle and fades out a few seconds later. */
+/* With the wiggle the whole front fills with the main colour (violet or pink)
+   and says "Double tap me!" ("Double click me!" with a mouse): it fades in
+   and out in 150ms and holds for about 1.2s so it can be read. */
+.id-face { position: relative; }
 .flip-hint {
   position: absolute;
-  left: 50%;
-  bottom: 0;
+  inset: 0;
   z-index: 3;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(20px, 3.4vw, 26px);
+  font-weight: 600;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 6px 18px -4px rgba(var(--glow), 0.8);
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, 50%) scale(0.6);
-  animation: hint-show 3.4s ease 3.6s 1 both;
+  animation: hint-fill 1.5s linear 3.6s 1 both;
 }
 .flip-hint .hint-mouse { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .flip-hint .hint-touch { display: none; }
   .flip-hint .hint-mouse { display: inline; }
 }
-@keyframes hint-show {
-  0% { opacity: 0; transform: translate(-50%, 50%) scale(0.6); }
-  10%, 85% { opacity: 1; transform: translate(-50%, 50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, 50%) scale(0.9); }
+@keyframes hint-fill {
+  0% { opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .id-card { transition: none; }
-  .id-card.is-nudging, .id-card.is-nudging .id-front { animation: none; }
-  .flip-hint { animation-name: hint-fade; }
-  @keyframes hint-fade { 0%, 100% { opacity: 0; transform: translate(-50%, 50%); } 10%, 85% { opacity: 1; transform: translate(-50%, 50%); } }
+  .id-card.is-nudging { animation: none; }
 }
 /* Keyboard way to flip: hidden until it gets focus. */
 .flip-btn {
@@ -345,13 +377,14 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
    then pushed out again), so the front card sits at its natural size. Cards
    are layered by z-index rather than 3D sorting, which Chrome gets wrong for
    cards whose edges touch. */
-.carousel { --card-w: min(400px, 82cqi); container-type: inline-size; }
+.carousel { --card-w: min(400px, 82cqi); --card-open-w: min(560px, 100cqi); container-type: inline-size; }
 /* Clips the side cards at the page edge (not at the 700px column). */
 .site { overflow-x: clip; }
 /* As tall as the identity card (its height comes from Hero in the JSX). */
 .carousel-stage {
   position: relative;
   height: var(--id-card-h, 204px);
+  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   display: grid;
   justify-items: center;
   touch-action: pan-y; /* vertical scrolling stays with the page, sideways swipes turn the ring */
@@ -363,10 +396,14 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   position: absolute;
   inset: 0;
 }
+/* Opened, the front card grows to --card-open-w and to the height its details need. */
+.carousel-stage.is-open { height: max(var(--id-card-h, 204px), var(--open-h, 0px)); }
+.carousel-sizer { position: absolute; top: 0; left: 0; width: var(--card-open-w); visibility: hidden; pointer-events: none; }
+.carousel-sizer .project-card { display: block; }
 .carousel-ring .project-card {
   position: absolute;
   top: 0;
-  bottom: 0;
+  height: var(--id-card-h, 204px);
   left: calc(50% - var(--card-w) / 2);
   z-index: 1;
   width: var(--card-w);
@@ -376,9 +413,18 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   backface-visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.5s ease, box-shadow 0.2s ease, background 0.15s ease, color 0.15s ease;
+  transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, box-shadow 0.2s ease, background 0.15s ease,
+    color 0.15s ease;
 }
+.carousel-ring .project-card.open {
+  width: var(--card-open-w);
+  left: calc(50% - var(--card-open-w) / 2);
+  height: max(var(--id-card-h, 204px), var(--open-h, 0px));
+}
+/* The side cards step out of the way while one is open. */
+.carousel-stage.is-open .carousel-ring .project-card.is-side { opacity: 0; pointer-events: none; }
 .carousel-stage.is-dragging .project-card { transition: opacity 0.5s ease; }
 .carousel-ring .project-card.is-active { z-index: 3; opacity: 1; pointer-events: auto; }
 /* Side cards stay solid (no dots through them) but sink back under a veil of the page colour. */
@@ -396,9 +442,9 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 .carousel-ring .project-card.is-side::after { opacity: 0.55; }
 .carousel-ring .project-card.is-side:hover::after { opacity: 0.35; }
 
-/* Every card is the same size, open or closed. Closed, the name sits in the
-   middle; open, it moves to the top and the details fill the rest. The four
-   grid rows (space, header, details, space) animate between the two. */
+/* Closed, every card is as tall as the identity card with the name in the
+   middle; open, the name moves to the top and the details show. The four grid
+   rows (space, header, details, space) animate between the two. */
 .project-card {
   display: grid;
   grid-template-rows: 1fr auto 0fr 1fr;
@@ -437,19 +483,10 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 /* Same type as the Work timeline: names like job titles, subtitles like company names. */
 .project-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .project-full { color: var(--ink-dim); font-size: 13.5px; }
-/* Open, the details scroll inside the card, so it never grows. */
 .project-card-body { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.25s ease; }
-.project-card.open .project-card-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  /* The last lines fade out, so it's clear there's more to scroll. */
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
-}
 .project-card.open .project-card-body { opacity: 1; transition-delay: 0.1s; }
 .project-card-body-inner { padding: 0 24px 18px; }
-.project-summary { font-size: 14px; margin: 0; }
+.project-summary { font-size: 15px; margin: 0; }
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
 /* The "</>" GitHub button: a round icon button like the contact ones. */
@@ -572,11 +609,11 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 
 .contact-actions > * { flex: none; }
-/* Keep the seven contact buttons on one line on phones: Resume becomes an
+/* Keep the six contact buttons on one line on phones: Resume becomes an
    icon button like the rest, and every button shrinks to fit the row (never
    larger than 44px). */
 @media (max-width: 480px) {
-  .contact-actions { gap: 5px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 6 * 5px) / 7)); }
+  .contact-actions { gap: 5px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 5 * 5px) / 6)); }
   .contact-actions .icon-link,
   .site .contact-actions .resume-link { width: var(--btn); height: var(--btn); min-width: 0; min-height: 0; padding: 0; }
   .hold-btn .hold-label { display: none; }
@@ -662,6 +699,20 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   transition: transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.12s + var(--i) * 0.1s);
 }
 .odo-strip > span { height: 1.25em; }
+/* Every zero on the page gets a slash through it (none of the fonts has a
+   slashed-zero feature, so it is drawn on top). */
+.odo-strip > .zero { position: relative; }
+.odo-strip > .zero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(1px, 0.085em);
+  height: 0.78em;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(38deg);
+}
 .odometer.is-rolled .odo-strip { transform: translateY(calc((10 + var(--d)) * -1.25em)); }
 @media (prefers-reduced-motion: reduce) {
   .odo-strip { transition: none; transform: translateY(calc((10 + var(--d)) * -1.25em)); }

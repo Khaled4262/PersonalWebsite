@@ -112,6 +112,8 @@ const PROJECTS = [
 
 const EMAIL = "khaledtamimi1995.2@gmail.com";
 const CHESS_URL = "https://www.chess.com/member/jblxtreme";
+const CHESS_STATS_URL = "https://api.chess.com/pub/player/jblxtreme/stats"; // public, no key; allowed in the CSP (connect-src)
+const HOME_TIME_ZONE = "America/Halifax"; // Atlantic time, Fredericton
 const LINKEDIN_URL = "https://www.linkedin.com/in/khaled-al-tamimi-837416374/";
 const GITHUB_URL = "https://github.com/Khaled4262";
 const SITE_SOURCE_URL = "https://github.com/Khaled4262/PersonalWebsite"; // this site's code
@@ -120,8 +122,9 @@ const RESUME_URL = "/resume.pdf"; // replace with your actual file in /public
 // ---- Small building blocks ------------------------------------------
 
 // Odometer: each digit is a strip of 0-9 (twice) that rolls up to its value
-// the first time the number scrolls into view. Screen readers get the plain
-// number. Every number on the page goes through num() below.
+// the first time the number scrolls into view (and rolls again when it changes,
+// like the clock). Screen readers get the plain number. Every number on the
+// page goes through num() below, so every zero gets its slash here (.zero).
 const STRIP = "01234567890123456789".split("");
 
 function Odometer({ value }) {
@@ -146,7 +149,7 @@ function Odometer({ value }) {
         {[...value].map((d, i) => (
           <span className="odo-digit" key={i} style={{ "--d": Number(d), "--i": i }}>
             <span className="odo-strip">
-              {STRIP.map((n, k) => <span key={k}>{n}</span>)}
+              {STRIP.map((n, k) => <span key={k} className={n === "0" ? "zero" : undefined}>{n}</span>)}
             </span>
           </span>
         ))}
@@ -175,7 +178,123 @@ function PhotoCircle() {
 
 // ---- Sections ---------------------------------------------------------
 
-// The identity card flips over to an ID-badge back with a QR code of the site. Double-click
+// ---- Theme toggle ---------------------------------------------------------
+// One round button showing the current theme. Clicked, it stretches into a
+// two-icon pill (one border), the highlight slides over to the other theme
+// (which switches the site), and it shrinks back to one button. The pill
+// grows to the left because the button is pinned on its right edge.
+const TOGGLE_STEP_MS = 230;
+
+function ThemeToggle({ theme, onToggle }) {
+  const [phase, setPhase] = useState("idle"); // idle -> open -> slide -> shut -> idle
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const other = theme === "dark" ? "light" : "dark";
+
+  const onClick = () => {
+    if (phase !== "idle") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onToggle();
+    const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+    setPhase("open");
+    at(TOGGLE_STEP_MS, () => {
+      setPhase("slide");
+      onToggle();
+    });
+    at(TOGGLE_STEP_MS * 2, () => setPhase("shut"));
+    at(TOGGLE_STEP_MS * 3, () => setPhase("idle"));
+  };
+
+  // Idle: [other, current] pinned right, so only the current theme shows.
+  // From the slide on, the theme has switched and the order is [current, old]
+  // pinned left, so the shrinking pill keeps the new theme in view.
+  const turning = phase === "slide" || phase === "shut";
+  const slots = turning ? [theme, other] : [other, theme];
+  const icon = (t) => (t === "light" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />);
+
+  return (
+    <button
+      type="button"
+      className={`theme-toggle is-${phase}${turning ? " is-turned" : ""}`}
+      onClick={onClick}
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      style={{ "--step": `${TOGGLE_STEP_MS}ms` }}
+    >
+      <span className="toggle-row" aria-hidden="true">
+        <span className="toggle-knob" />
+        {slots.map((t) => (
+          <span key={t} className={`toggle-slot${t === theme ? " is-on" : ""}`}>
+            {icon(t)}
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
+// ---- Card back: local time and live chess rating ---------------------------
+
+function useHomeTime() {
+  const format = () =>
+    new Intl.DateTimeFormat("en-US", { timeZone: HOME_TIME_ZONE, hour: "numeric", minute: "2-digit" }).format(new Date());
+  const [time, setTime] = useState(format);
+  useEffect(() => {
+    let timer = 0;
+    const tick = () => {
+      setTime(format());
+      timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50); // just after each new minute
+    };
+    timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
+    return () => clearTimeout(timer);
+  }, []);
+  return time;
+}
+
+function LocalTime() {
+  const time = useHomeTime();
+  return (
+    <div className="id-time">
+      <span className="id-time-label">My local time</span>
+      <span className="id-time-value">{num(time)}</span>
+    </div>
+  );
+}
+
+// The Chess.com button: a round pawn that grows into a pill with the live
+// rapid rating on hover or keyboard focus (always shown on touch screens).
+// If the rating can't be loaded it stays a plain link.
+function ChessButton() {
+  const [rating, setRating] = useState(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(CHESS_STATS_URL, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const r = d?.chess_rapid?.last?.rating;
+        if (Number.isFinite(r)) setRating(r);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+  return (
+    <a
+      className={`icon-link chess-link${rating ? " has-rating" : ""}`}
+      href={CHESS_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={rating ? `Chess.com, rapid rating ${rating}` : "Chess.com"}
+    >
+      <ChessPawn size={22} />
+      {rating && (
+        <span className="chess-rating" aria-hidden="true">
+          <span className="chess-rating-label">Rapid</span> {num(String(rating))}
+        </span>
+      )}
+    </a>
+  );
+}
+
+// The identity card flips over to an ID-badge back with a QR code of the site,
+// the local time and the Chess.com button. Double-click
 // it (or double-tap on a phone), or use the "Flip card" button that shows when
 // tabbing with the keyboard.
 function Hero({ theme, onToggleTheme }) {
@@ -185,7 +304,8 @@ function Hero({ theme, onToggleTheme }) {
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const lastTouchFlip = useRef(0);
-  // The "Double tap me!" bubble shows with the wiggle, and never again once the card has been flipped.
+  // With the wiggle the whole card fills with the main colour and says "Double tap me!"
+  // for a moment. Never again once the card has been flipped.
   const [hinting, setHinting] = useState(true);
   const cardRef = useRef(null);
 
@@ -231,14 +351,7 @@ function Hero({ theme, onToggleTheme }) {
       <PhotoCircle />
       <div className="hero-info">
         {/* Above the card's top-right corner; the page's top-right corner on phones. */}
-        <button
-          className="theme-toggle"
-          data-magnetic="0.35"
-          onClick={onToggleTheme}
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {theme === "dark" ? <Sun size={18} strokeWidth={2.25} /> : <Moon size={18} strokeWidth={2.25} />}
-        </button>
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         <div
           ref={cardRef}
           className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
@@ -247,6 +360,12 @@ function Hero({ theme, onToggleTheme }) {
           onAnimationEnd={(e) => e.target === e.currentTarget && setNudging(false)}
         >
           <div className="id-face id-front" inert={flipped}>
+            {hinting && (
+              <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
+                <span className="hint-touch">Double tap me!</span>
+                <span className="hint-mouse">Double click me!</span>
+              </span>
+            )}
             <div className="hero-eyebrow"></div>
             <h1>
               <span className="visually-hidden">Khaled Al Tamimi</span>
@@ -261,15 +380,12 @@ function Hero({ theme, onToggleTheme }) {
           </div>
           <div className="id-face id-back" inert={!flipped}>
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
-            <div className="id-back-text">KHALED AL TAMIMI</div>
+            <div className="id-back-side">
+              <LocalTime />
+              <ChessButton />
+            </div>
           </div>
         </div>
-        {hinting && (
-          <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
-            <span className="hint-touch">Double tap me!</span>
-            <span className="hint-mouse">Double click me!</span>
-          </span>
-        )}
         <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
           Flip card
         </button>
@@ -420,7 +536,9 @@ function Projects() {
   const [turn, setTurn] = useState(0); // keeps counting past the ends so the ring always turns the short way
   const [open, setOpen] = useState(false);
   const [dragDeg, setDragDeg] = useState(0); // live turn while a finger or mouse drags the ring
+  const [openH, setOpenH] = useState(0); // height the open card needs, from the hidden sizer below
   const stageRef = useRef(null);
+  const sizerRef = useRef(null);
   const drag = useRef(null);
   const swiped = useRef(false);
 
@@ -433,6 +551,17 @@ function Projects() {
     setTurn((t) => t + steps);
   };
   const goTo = (i) => go(mod(i - active + n / 2, n) - n / 2);
+
+  // Opened, the front card grows (wider, and as tall as its details need)
+  // instead of scrolling, and the stage grows with it. The size comes from an
+  // invisible open copy of the current card at the open width.
+  useEffect(() => {
+    const el = sizerRef.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => setOpenH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [active]);
 
   const onPointerDown = (e) => {
     if (e.button !== 0) return;
@@ -487,8 +616,9 @@ function Projects() {
 
       <div className="carousel">
         <div
-          className={`carousel-stage${dragDeg ? " is-dragging" : ""}`}
+          className={`carousel-stage${dragDeg ? " is-dragging" : ""}${open ? " is-open" : ""}`}
           ref={stageRef}
+          style={{ "--open-h": `${openH}px` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -500,6 +630,15 @@ function Projects() {
             e.preventDefault();
           }}
         >
+          <div className="carousel-sizer" aria-hidden="true" inert>
+            <div className="project-card open" ref={sizerRef}>
+              <div className="project-card-head">
+                <span className="project-name">{num(PROJECTS[active].name)}</span>
+                <span className="project-full">{num(PROJECTS[active].full)}</span>
+              </div>
+              <ProjectDetails p={PROJECTS[active]} />
+            </div>
+          </div>
           <div className="carousel-ring" style={{ "--angle": `${angle}deg` }}>
             {Array.from({ length: SLOTS }, (_, slot) => {
               const rel = mod(slot - activeSlot + SLOTS / 2, SLOTS) - SLOTS / 2;
@@ -619,7 +758,7 @@ function HoldToDownload({ href, children }) {
   );
 }
 
-// Everything in one row: the main action (Resume), then LinkedIn, GitHub, email and Chess.com.
+// Everything in one row: the main action (Resume), then LinkedIn, GitHub and email.
 // Copies the email address instead of opening a mail app. The Gmail icon
 // morphs into a checkmark (in the theme's highlight colour) for 1.5s, and
 // screen readers hear "Email copied". If copying is blocked, it falls back to
@@ -696,9 +835,6 @@ function Contact() {
           <Github size={22} />
         </a>
         <CopyEmailButton />
-        <a className="icon-link" href={CHESS_URL} target="_blank" rel="noopener noreferrer" aria-label="Chess.com" data-magnetic="0.35">
-          <ChessPawn size={24} />
-        </a>
         <a className="icon-link" href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer" aria-label="This website's source code on GitHub" title="This website's code" data-magnetic="0.35">
           <CodeXml size={22} strokeWidth={2.4} />
         </a>
