@@ -29,23 +29,24 @@
 }
 
 :root[data-theme="light"] {
-  /* Light: ice white page, white panels, deep violet as the main colour,
-     near-black body text. Lime is unreadable as text on white, so it stays
-     a fill (Resume button) and a darker lime tints a few dots. */
-  --bg: #f4f5f7;
+  /* Light: crisp cool cloud white page (no warm tint), white panels, pink as
+     the main colour, near-black body text. Bright pink is too faint as text
+     on white, so text uses a deeper pink (#CC2E7E, 4.6:1). Lime only tints a
+     few dots and is the hover glow. */
+  --bg: #f7f9fc;
   --bg-raised: #ffffff;
   --ink: #16161d;
   --ink-dim: #5d5f6b;
-  --line: #e4e5ea;
-  --line-bright: #d3d5dc;
-  --accent: #5b2ee0;
-  --accent-dim: #9b84ea;
+  --line: #e3e7ee;
+  --line-bright: #d2d8e2;
+  --accent: #cc2e7e;
+  --accent-dim: #e58ab6;
   --on-accent: #ffffff;
   --highlight: #c6ff00;
-  --glow: 91, 46, 224;
+  --glow: 204, 46, 126;
   --highlight-glow: 140, 200, 0;
-  --initials: #5b2ee0;
-  --dot: rgba(22, 22, 29, 0.35);
+  --initials: #cc2e7e;
+  --dot: rgba(22, 22, 29, 0.32);
   --dot-tint: rgba(122, 170, 0, 0.9);
 }
 
