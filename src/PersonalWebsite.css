@@ -357,9 +357,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 .project-summary { max-width: 58ch; font-size: 15px; margin: 0; }
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
-/* Padded to a 44px target; the negative margin keeps it where it was visually. */
-.project-link { display: inline-flex; align-items: center; min-height: 44px; margin: 3px 0 -11px -10px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; color: var(--accent); }
-.project-link:hover { text-decoration: underline; }
+/* The "</>" GitHub button: a round icon button like the contact ones. */
+.site .project-link { margin-top: 16px; padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
   .project-card, .project-card-body { transition: none; }
@@ -385,6 +384,25 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
   transform: translateY(-2px);
 }
 .icon-link:active { transform: translateY(0) scale(0.97); }
+
+/* ---- Copy email (see CopyEmailButton) ----
+   The Gmail icon morphs into a checkmark in the highlight colour (lime in
+   dark mode, pink in light), then morphs back. */
+.copy-email { border: none; font: inherit; cursor: pointer; }
+.icon-swap { position: relative; display: grid; place-items: center; width: 24px; height: 24px; }
+.icon-swap > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+.icon-swap-b { opacity: 0; transform: scale(0.3) rotate(-90deg); color: var(--highlight); }
+.copy-email.is-copied .icon-swap-a { opacity: 0; transform: scale(0.3) rotate(90deg); }
+.copy-email.is-copied .icon-swap-b { opacity: 1; transform: scale(1) rotate(0deg); }
+.site .copy-email.is-copied { background: var(--bg-raised); }
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > span { transition: opacity 0.15s ease; transform: none !important; }
+}
 /* The main action: the biggest, only filled button in the section. */
 .site .resume-link {
   font-size: 15px;
@@ -524,4 +542,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 12px var(--pad-x); max-width
 }
 .theme-toggle:hover, .icon-link:hover, .site .resume-link:hover, .project-card:hover, .project-card.open {
   box-shadow: 0 0 0 1.5px var(--highlight), 0 0 0 4px rgba(var(--glow), 0.35), 0 10px 28px -4px rgba(var(--highlight-glow), 0.55);
+}
+.site .copy-email.is-copied {
+  box-shadow: 0 0 0 1.5px var(--highlight), 0 0 0 4px rgba(var(--highlight-glow), 0.25), 0 10px 28px -4px rgba(var(--highlight-glow), 0.55);
 }
