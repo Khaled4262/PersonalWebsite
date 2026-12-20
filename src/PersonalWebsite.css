@@ -30,17 +30,17 @@
 }
 
 :root[data-theme="light"] {
-  /* Light, dimmed 25%: the cool cloud white (no warm tint) and the panels are
-     a quarter darker than pure white so the page doesn't glare. Text colours
-     are deepened to stay readable on it: the main pink is a deep raspberry
-     (4.5:1 on the page), and the bright pink stays for glows and dots. */
-  --bg: #b9bcc2;
-  --bg-raised: #c5c8ce;
+  /* Light, dimmed about 12%: the cool cloud white (no warm tint) with panels
+     a step brighter than the page, so it is bright without glaring. Text
+     colours are deepened to stay readable on it: the main pink is a deep
+     raspberry (5:1 on the page), and the bright pink stays for glows and dots. */
+  --bg: #d8dbe0;
+  --bg-raised: #e6e8ec;
   --ink: #16161d;
-  --ink-dim: #40424a;
-  --line: #a9adb4;
-  --line-bright: #9aa0a9;
-  --accent: #98004f;
+  --ink-dim: #4a4c55;
+  --line: #c6cad1;
+  --line-bright: #b4b9c2;
+  --accent: #b0005b;
   --accent-dim: #d6006f;
   --on-accent: #ffffff;
   --highlight: #ff2d87;
@@ -719,6 +719,9 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   margin: 0 auto;
 }
 .signature-ink { fill: currentColor; }
+/* Before each replay (every 45s) the ink fades out, then it is signed again. */
+.signature-ink { transition: opacity 0.4s ease; }
+.signature-ink.is-fading { opacity: 0; }
 .signature mask path {
   fill: none;
   stroke: #fff;
@@ -764,18 +767,29 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 .odo-strip > span { height: 1.25em; }
 /* Every zero on the page gets a slash through it (none of the fonts has a
-   slashed-zero feature, so it is drawn on top). */
-.odo-strip > .zero { position: relative; }
-.odo-strip > .zero::after {
+   slashed-zero feature, so it is drawn on top). The slash is measured from
+   the glyph itself so it stays inside the zero in every font: .zero-slash is
+   a zero-width box right after the 0, sitting on the baseline and as tall as
+   the digits (1cap); its line is centred half a zero-width (0.5ch) back and
+   is short enough that both ends stay inside the zero's outline. */
+.zero-slash {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0.7em;
+  height: 1cap;
+  vertical-align: baseline;
+}
+.zero-slash::after {
   content: "";
   position: absolute;
-  left: 50%;
+  left: -0.5ch;
   top: 50%;
-  width: max(1px, 0.085em);
-  height: 0.78em;
+  width: max(1px, 0.08em);
+  height: 82%;
   border-radius: 1px;
   background: currentColor;
-  transform: translate(-50%, -50%) rotate(38deg);
+  transform: translate(-50%, -50%) rotate(32deg);
 }
 .odometer.is-rolled .odo-strip { transform: translateY(calc((10 + var(--d)) * -1.25em)); }
 @media (prefers-reduced-motion: reduce) {
@@ -974,7 +988,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 :root[data-pixel="on"] .theme-toggle, :root[data-pixel="on"] .toggle-knob { transition-timing-function: steps(4, end); }
 
 /* Zero slash: square ends. */
-:root[data-pixel="on"] .odo-strip > .zero::after { border-radius: 0; }
+:root[data-pixel="on"] .zero-slash::after { border-radius: 0; }
 
 /* Bubble: a hard square pixel with a blocky halo. */
 :root[data-pixel="on"] .bubble {
