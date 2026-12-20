@@ -813,3 +813,177 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 @media (prefers-reduced-motion: reduce) {
   .bubble { display: none; }
 }
+
+/* ---- Card back buttons: pixel art mode (heart) + Chess.com ---- */
+.id-back-actions { display: flex; align-items: center; gap: 10px; }
+/* Pixel art button: a round heart button that grows into a pill with its
+   label on hover or keyboard focus, like the Chess.com one. */
+.site .pixel-btn { min-width: 44px; min-height: 44px; height: 44px; padding: 0 13px; gap: 0; border: none; font: inherit; cursor: pointer; }
+.pixel-btn-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-size: 14px;
+  font-weight: 700;
+  transition: max-width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.2s ease, margin 0.3s ease;
+}
+.pixel-btn:focus-visible { transform: translateY(-2px) scale(1.06); }
+.pixel-btn:focus-visible .pixel-btn-label { max-width: 12em; opacity: 1; margin: 0 3px 0 8px; }
+@media (hover: hover) {
+  .pixel-btn:hover .pixel-btn-label { max-width: 12em; opacity: 1; margin: 0 3px 0 8px; }
+}
+.site .pixel-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pixel-btn, .site .pixel-btn[aria-pressed="true"]:hover { box-shadow: 0 0 0 1.5px var(--accent), 0 6px 20px -4px rgba(var(--glow), 0.7); }
+.pixel-btn:hover { box-shadow: 0 0 0 1.5px var(--highlight), 0 0 0 4px rgba(var(--glow), 0.35), 0 10px 28px -4px rgba(var(--highlight-glow), 0.55); }
+
+/* ==== Pixel art mode =========================================================
+   Turned on by the heart button on the card's back (data-pixel="on" on
+   <html>, works with both themes). Same content and layout, drawn as pixel
+   art: pixel fonts, square corners, blocky "notched" borders and hard
+   shadows made of box-shadows, square dots, stepped animations, and
+   pixelated pictures (see usePixelArt in PersonalWebsite.jsx). */
+:root[data-pixel="on"] {
+  --px: 3px; /* one art pixel */
+  --px-shadow: rgba(0, 0, 0, 0.45);
+  /* A blocky border with cut corners in a colour, plus a hard drop shadow. */
+  --px-frame: 0 calc(var(--px) * -1) 0 0 var(--accent), 0 var(--px) 0 0 var(--accent),
+    calc(var(--px) * -1) 0 0 0 var(--accent), var(--px) 0 0 0 var(--accent),
+    var(--px) calc(var(--px) * 2) 0 0 var(--px-shadow), calc(var(--px) * 2) var(--px) 0 0 var(--px-shadow);
+  --px-frame-hot: 0 calc(var(--px) * -1) 0 0 var(--highlight), 0 var(--px) 0 0 var(--highlight),
+    calc(var(--px) * -1) 0 0 0 var(--highlight), var(--px) 0 0 0 var(--highlight),
+    var(--px) calc(var(--px) * 2) 0 0 rgba(var(--glow), 0.6), calc(var(--px) * 2) var(--px) 0 0 rgba(var(--glow), 0.6);
+  --px-frame-dim: 0 calc(var(--px) * -1) 0 0 var(--line-bright), 0 var(--px) 0 0 var(--line-bright),
+    calc(var(--px) * -1) 0 0 0 var(--line-bright), var(--px) 0 0 0 var(--line-bright),
+    var(--px) calc(var(--px) * 2) 0 0 var(--px-shadow), calc(var(--px) * 2) var(--px) 0 0 var(--px-shadow);
+  --dot-size: 3px;
+}
+:root[data-pixel="on"][data-theme="light"] { --px-shadow: rgba(22, 22, 29, 0.28); }
+
+/* Type: a clean pixel font for text, a chunky 8-bit one for headings and labels. */
+:root[data-pixel="on"] .site {
+  font-family: 'Jersey 10', 'Manrope', sans-serif;
+  font-size-adjust: ex-height 0.53; /* the pixel font runs small: match Manrope's letter size so the layout stays the same */
+  font-synthesis-weight: none; /* one weight only; fake bold smears the pixels */
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+:root[data-pixel="on"] .site :is(h1, h2, h3, .id-time-label, .id-time-value, .tl-label, .flip-hint, .photo-fallback, .company-initials, .chess-rating, .pixel-btn-label, .hold-label) {
+  font-family: 'Press Start 2P', 'Space Mono', monospace;
+  font-weight: 400;
+  font-size-adjust: none;
+}
+:root[data-pixel="on"] .site .section-title { font-size: 20px; line-height: 1.5; }
+:root[data-pixel="on"] .id-time-label { font-size: 8.5px; letter-spacing: 0.04em; line-height: 1.8; }
+:root[data-pixel="on"] .id-time-value { font-size: 17px; line-height: 1.5; }
+:root[data-pixel="on"] .tl-label { font-size: 10px; letter-spacing: 0.04em; }
+:root[data-pixel="on"] .flip-hint { font-size: clamp(13px, 2.4vw, 17px); }
+:root[data-pixel="on"] .photo-fallback { font-size: 40px; }
+:root[data-pixel="on"] .company-initials { font-size: 10px; }
+:root[data-pixel="on"] .chess-rating, :root[data-pixel="on"] .pixel-btn-label { font-size: 10px; }
+:root[data-pixel="on"] .site :focus-visible { outline: var(--px) dashed var(--accent); outline-offset: calc(var(--px) * 2); }
+
+/* Wallpaper: square dots on a square grid. */
+:root[data-pixel="on"] .site::before {
+  background-image:
+    conic-gradient(at var(--dot-size) var(--dot-size), transparent 75%, var(--dot-tint) 0),
+    conic-gradient(at var(--dot-size) var(--dot-size), transparent 75%, var(--dot-tint) 0),
+    conic-gradient(at var(--dot-size) var(--dot-size), transparent 75%, var(--dot) 0);
+  background-repeat: repeat;
+}
+
+/* Square corners everywhere. */
+:root[data-pixel="on"] .site :is(.id-face, .flip-hint, .wall, .company-logo, .project-card, .project-card::after, .project-card-head,
+  .project-cover, .project-shot, .tech-tag, .id-qr, .icon-link, .theme-toggle, .toggle-knob, .flip-btn, .carousel-dot::before, .hold-fill, .hold-label, .timeline::before) {
+  border-radius: 0;
+}
+
+/* Frames: blocky accent borders with hard shadows instead of soft glows. */
+:root[data-pixel="on"] .site :is(.theme-toggle, .icon-link, .resume-link, .project-card, .pixel-btn) { box-shadow: var(--px-frame); }
+:root[data-pixel="on"] .site :is(.theme-toggle:hover, .icon-link:hover, .resume-link:hover, .project-card.is-active:hover, .project-card.open, .pixel-btn:hover, .copy-email.is-copied) {
+  box-shadow: var(--px-frame-hot);
+}
+:root[data-pixel="on"] .id-face { box-shadow: var(--px-frame-dim); }
+:root[data-pixel="on"] .company-logo { box-shadow: var(--px-frame-dim); }
+:root[data-pixel="on"] .tl-job.is-current .company-logo { box-shadow: var(--px-frame); }
+:root[data-pixel="on"] .id-qr { box-shadow: 0 0 0 var(--px) var(--line-bright); }
+:root[data-pixel="on"] .project-shot { box-shadow: 0 0 0 var(--px) var(--line-bright), var(--px) var(--px) 0 var(--px) var(--px-shadow); }
+:root[data-pixel="on"] .tech-tag { border-width: 2px; }
+/* Hover lifts snap a whole art pixel instead of gliding. */
+:root[data-pixel="on"] .site :is(.icon-link, .theme-toggle, .pixel-btn, .company-logo.is-link) { transition-timing-function: steps(2, end); }
+:root[data-pixel="on"] .site :is(.icon-link:hover, .theme-toggle:hover, .company-logo.is-link:hover) { transform: translate(calc(var(--px) * -1), calc(var(--px) * -1)); }
+:root[data-pixel="on"] .site :is(.chess-link.has-rating:hover, .chess-link.has-rating:focus-visible, .pixel-btn:focus-visible) { transform: translate(calc(var(--px) * -1), calc(var(--px) * -1)); }
+:root[data-pixel="on"] .site :is(.icon-link:active, .theme-toggle:active) { transform: translate(var(--px), var(--px)); }
+
+/* Photo: a stepped pixel circle with a ring in the main colour. */
+:root[data-pixel="on"] .photo-circle {
+  --px-circle: polygon(31.25% 0%, 68.75% 0%, 68.75% 6.25%, 81.25% 6.25%, 81.25% 12.5%, 87.5% 12.5%, 87.5% 18.75%, 93.75% 18.75%, 93.75% 31.25%, 100% 31.25%, 100% 68.75%, 93.75% 68.75%, 93.75% 81.25%, 87.5% 81.25%, 87.5% 87.5%, 81.25% 87.5%, 81.25% 93.75%, 68.75% 93.75%, 68.75% 100%, 31.25% 100%, 31.25% 93.75%, 18.75% 93.75%, 18.75% 87.5%, 12.5% 87.5%, 12.5% 81.25%, 6.25% 81.25%, 6.25% 68.75%, 0% 68.75%, 0% 31.25%, 6.25% 31.25%, 6.25% 18.75%, 12.5% 18.75%, 12.5% 12.5%, 18.75% 12.5%, 18.75% 6.25%, 31.25% 6.25%);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px;
+  background: var(--accent);
+  clip-path: var(--px-circle);
+}
+:root[data-pixel="on"] .photo-circle > * { width: 100%; height: 100%; clip-path: var(--px-circle); background-color: var(--bg-raised); display: grid; place-items: center; }
+
+/* Pictures redrawn as pixels (usePixelArt): the blown-up small copy is the
+   background and the real image is pushed out of the box. */
+:root[data-pixel="on"] .site img.is-pixelated {
+  object-position: -99999px 0;
+  background-image: var(--px-src);
+  background-size: var(--px-size, cover);
+  background-position: var(--px-pos, center);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+/* The QR code is already pixels: keep it razor sharp. */
+:root[data-pixel="on"] .id-qr { image-rendering: pixelated; }
+
+/* Signature: masked to its own pixelated outline. The ink is thickened so
+   it fills every square, and the pen strokes still reveal it on load. */
+:root[data-pixel="on"] .signature.is-pixelated {
+  -webkit-mask-image: var(--sig-px);
+  mask-image: var(--sig-px);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+:root[data-pixel="on"] .signature.is-pixelated .signature-ink { stroke: currentColor; stroke-width: 30; stroke-linejoin: round; }
+:root[data-pixel="on"] .signature.is-pixelated mask path { stroke-width: 60; stroke-linecap: square; }
+
+/* Timeline: a dashed line of art pixels. */
+:root[data-pixel="on"] .timeline::before {
+  width: 4px;
+  left: calc(var(--logo) / 2 - 2px);
+  background: repeating-linear-gradient(to bottom, var(--accent) 0 6px, transparent 6px 10px);
+}
+
+/* Theme toggle: square knob; carousel dots: square pixels. */
+:root[data-pixel="on"] .carousel-dot::before { inset: 9px; }
+:root[data-pixel="on"] .carousel-dot.is-active::before { transform: scale(1.6); }
+
+/* Animations step like an old game: the card flip, the carousel turn, the
+   hint and the theme pill all move in frames instead of gliding. */
+:root[data-pixel="on"] .id-card { transition-timing-function: steps(8, end); }
+:root[data-pixel="on"] .carousel-ring .project-card { transition-timing-function: steps(7, end); }
+:root[data-pixel="on"] .flip-hint { animation-timing-function: steps(5, end); }
+:root[data-pixel="on"] .theme-toggle, :root[data-pixel="on"] .toggle-knob { transition-timing-function: steps(4, end); }
+
+/* Zero slash: square ends. */
+:root[data-pixel="on"] .odo-strip > .zero::after { border-radius: 0; }
+
+/* Bubble: a hard square pixel with a blocky halo. */
+:root[data-pixel="on"] .bubble {
+  border-radius: 0;
+  width: 12px;
+  height: 12px;
+  left: -6px;
+  top: -6px;
+  background: rgba(var(--bubble), 1);
+  box-shadow: 0 -6px 0 -3px rgba(var(--bubble), 0.5), 0 6px 0 -3px rgba(var(--bubble), 0.5), -6px 0 0 -3px rgba(var(--bubble), 0.5),
+    6px 0 0 -3px rgba(var(--bubble), 0.5);
+}

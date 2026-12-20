@@ -57,6 +57,15 @@ function ChessPawn({ size = 20 }) {
   );
 }
 
+// A little pixel heart (8x7 squares) for the pixel art button.
+function PixelHeart({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 8 7" fill="currentColor" width={size} height={size} shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z" />
+    </svg>
+  );
+}
+
 // ---- Content -------------------------------------------------------
 // logo: an image in /public/logos, or null to show the initials instead.
 // fill: the logo is a full square and should cover the whole tile.
@@ -402,11 +411,131 @@ function ChessButton() {
   );
 }
 
+// ---- Pixel art mode ----------------------------------------------------------
+// The heart button on the card's back redraws the whole page as pixel art
+// (same content and layout): pixel fonts, square corners, blocky borders and
+// shadows, square dots, and pixelated photos and signature (usePixelArt).
+// It grows into a pill with its label on hover, like the Chess.com button.
+// The choice is remembered (localStorage "pixel", applied by theme-init.js).
+function PixelButton({ pixel, onToggle }) {
+  const label = pixel ? "Smooth mode" : "Pixel mode";
+  return (
+    <button
+      type="button"
+      className="icon-link pixel-btn"
+      aria-pressed={pixel}
+      aria-label={pixel ? "Pixel art mode on: switch back to smooth" : "Switch the page to pixel art"}
+      onClick={onToggle}
+      // Quick repeat clicks or taps here shouldn't count as a double tap that flips the card.
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+    >
+      <PixelHeart size={18} />
+      <span className="pixel-btn-label" aria-hidden="true">{label}</span>
+    </button>
+  );
+}
+
+// Pictures are redrawn about 32 squares across, each square 3-6px on screen
+// (small logos get small squares so they stay recognisable).
+const pixelBlock = (shown) => Math.min(6, Math.max(3, shown / 32));
+const SIG_COLS = 120; // the signature is redrawn 120 squares wide
+
+// Pixel mode: every picture (except the QR code, which must stay scannable)
+// is redrawn at a few dozen squares across on a canvas and shown, blown up
+// with hard edges, as the img's background while the real image is pushed
+// out of view. The signature is redrawn as squares too and used as a mask on
+// it (the pen reveal still plays). Done with a canvas rather than an SVG
+// filter because Safari draws pixelate filters unreliably.
+function usePixelArt(pixel, theme) {
+  useEffect(() => {
+    if (!pixel) return;
+    const site = document.querySelector(".site");
+    if (!site) return;
+    const done = [];
+
+    const pixelate = (img) => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      if (!w || !h) return;
+      const shown = img.offsetWidth || img.parentElement?.offsetWidth || 0;
+      if (!shown) return;
+      const cols = Math.max(6, Math.round(shown / pixelBlock(shown)));
+      const rows = Math.max(1, Math.round((cols * h) / w));
+      const c = document.createElement("canvas");
+      c.width = cols;
+      c.height = rows;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      try {
+        ctx.drawImage(img, 0, 0, cols, rows);
+        img.classList.remove("is-pixelated"); // a redraw: read the picture's own fit and position, not ours
+        const cs = getComputedStyle(img);
+        const fit = cs.objectFit;
+        img.style.setProperty("--px-src", `url(${c.toDataURL()})`);
+        img.style.setProperty("--px-size", fit === "cover" || fit === "contain" ? fit : "100% 100%");
+        img.style.setProperty("--px-pos", cs.objectPosition);
+        img.classList.add("is-pixelated");
+      } catch {
+        // The picture couldn't be read: it just stays smooth.
+      }
+    };
+    site.querySelectorAll("img:not(.id-qr)").forEach((img) => {
+      const run = () => pixelate(img);
+      if (img.complete) run();
+      img.addEventListener("load", run); // lazy pictures, and srcset swapping to a bigger file
+      done.push(() => {
+        img.removeEventListener("load", run);
+        img.classList.remove("is-pixelated");
+        ["--px-src", "--px-size", "--px-pos"].forEach((v) => img.style.removeProperty(v));
+      });
+    });
+
+    // Signature: the ink outline filled into a small grid, alpha cut hard, then
+    // scaled up without smoothing so the mask edges stay square.
+    const sig = site.querySelector(".signature");
+    const ink = sig?.querySelector(".signature-ink")?.getAttribute("d");
+    const box = sig?.viewBox?.baseVal;
+    if (sig && ink && box?.width && "Path2D" in window) {
+      const cols = SIG_COLS;
+      const rows = Math.round((cols * box.height) / box.width);
+      const small = document.createElement("canvas");
+      small.width = cols;
+      small.height = rows;
+      const sctx = small.getContext("2d", { willReadFrequently: true });
+      if (sctx) {
+        sctx.scale(cols / box.width, rows / box.height);
+        sctx.translate(-box.x, -box.y);
+        sctx.fill(new Path2D(ink));
+        const px = sctx.getImageData(0, 0, cols, rows);
+        for (let i = 3; i < px.data.length; i += 4) px.data[i] = px.data[i] > 70 ? 255 : 0;
+        sctx.putImageData(px, 0, 0);
+        const SCALE = 8;
+        const big = document.createElement("canvas");
+        big.width = cols * SCALE;
+        big.height = rows * SCALE;
+        const bctx = big.getContext("2d");
+        if (bctx) {
+          bctx.imageSmoothingEnabled = false;
+          bctx.drawImage(small, 0, 0, big.width, big.height);
+          sig.style.setProperty("--sig-px", `url(${big.toDataURL()})`);
+          sig.classList.add("is-pixelated");
+          done.push(() => {
+            sig.classList.remove("is-pixelated");
+            sig.style.removeProperty("--sig-px");
+          });
+        }
+      }
+    }
+    return () => done.forEach((fn) => fn());
+  }, [pixel, theme]);
+}
+
 // The identity card flips over to an ID-badge back with a QR code of the site,
 // the local time and the Chess.com button. Double-click
 // it (or double-tap on a phone), or use the "Flip card" button that shows when
 // tabbing with the keyboard.
-function Hero({ theme, onToggleTheme }) {
+function Hero({ theme, onToggleTheme, pixel, onTogglePixel }) {
   const [flipped, setFlipped] = useState(false);
   // On every load the card wiggles once and pulses in the theme colour (after
   // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
@@ -490,7 +619,10 @@ function Hero({ theme, onToggleTheme }) {
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
             <div className="id-back-side">
               <LocalTime />
-              <ChessButton />
+              <div className="id-back-actions">
+                <PixelButton pixel={pixel} onToggle={onTogglePixel} />
+                <ChessButton />
+              </div>
             </div>
           </div>
         </div>
@@ -1268,8 +1400,11 @@ function Bubble() {
 export default function PersonalWebsite() {
   // Starts from the theme theme-init.js already applied (the saved one, or dark).
   const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  // Pixel art mode, on top of either theme (also applied early by theme-init.js).
+  const [pixel, setPixel] = useState(() => document.documentElement.getAttribute("data-pixel") === "on");
   const contentRef = useRef(null);
   useRubberBand(contentRef);
+  usePixelArt(pixel, theme);
   useMagnetic();
 
   useEffect(() => {
@@ -1281,12 +1416,26 @@ export default function PersonalWebsite() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-pixel", pixel ? "on" : "off");
+    try {
+      localStorage.setItem("pixel", pixel ? "on" : "off");
+    } catch {
+      // Storage blocked: pixel mode just won't be remembered.
+    }
+  }, [pixel]);
+
   return (
     <div className="site">
       <Bubble />
       {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
-        <Hero theme={theme} onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
+        <Hero
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          pixel={pixel}
+          onTogglePixel={() => setPixel((p) => !p)}
+        />
         <Work />
         <Projects />
         <Contact />
