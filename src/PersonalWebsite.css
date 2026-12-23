@@ -216,10 +216,11 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 .id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .id-back-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-/* Page style button (see PAGE_STYLES in the JSX): a round button that grows
-   into a pill with the style's name on hover or keyboard focus. Filled while
-   its style is on. No label at the widths where the row has no room for it. */
+/* Page style buttons (see PAGE_STYLES in the JSX): round buttons that grow
+   into a pill with the style's name on hover or keyboard focus. The one that
+   is on stays filled. No label at the widths where the row has no room for it. */
 .site .style-btn { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; gap: 0; border: none; font: inherit; cursor: pointer; }
+.site .style-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .style-btn-label {
   max-width: 0;
   overflow: hidden;
