@@ -1,0 +1,268 @@
+/* Neobrutalism page style, switched on by its button on the identity card's
+   back (see PAGE_STYLES in PersonalWebsite.jsx). Loaded after
+   PersonalWebsite.css and scoped to :root[data-style="neo"], so the normal
+   look is untouched and deleting this file removes the style.
+
+   The rules of the look:
+   - every block has the same 3px solid black border (--nb-line)
+   - every block has a hard black shadow, 4px down-right, no blur (--nb-shadow)
+   - flat, saturated colour blocks on white; no gradients, glows or fades
+   - pressing something pushes it into its own shadow
+   - all text is black, which is at least 5.9:1 on every colour used here
+   - the focus ring is blue and stands off the block, so it can't be mistaken
+     for a border */
+
+:root[data-style="neo"] {
+  --nb-line: 3px solid #000;
+  --nb-shadow: 4px 4px 0 #000;
+  --nb-r: 8px;
+  --nb-focus: #1238ff;
+
+  /* Colours with the dark theme picked: led by the site's violet and lime. */
+  --nb-lead: #a16bff;
+  --nb-a: #c6ff00;
+  --nb-b: #ffd91a;
+  --nb-c: #ff8ac6;
+
+  --bg: #fff;
+  --bg-raised: #fff;
+  --ink: #000;
+  --ink-dim: #000;
+  --line: #000;
+  --line-bright: #000;
+  --accent: #000;
+  --accent-dim: #000;
+  --on-accent: #fff;
+  --highlight: #000;
+  --initials: #000;
+  color-scheme: light;
+}
+/* With the light theme picked: led by the site's pink, with yellow. */
+:root[data-style="neo"][data-theme="light"] {
+  --nb-lead: #ff2d87;
+  --nb-a: #ffd91a;
+  --nb-b: #c6ff00;
+  --nb-c: #5ccbff;
+}
+
+:root[data-style="neo"] .site ::selection { background: #000; color: #fff; }
+
+/* The wallpaper: the same grid of dots, solid and even from edge to edge
+   (the radial-gradient only draws hard-edged circles). */
+:root[data-style="neo"] .site::before {
+  background-image: radial-gradient(circle, #000 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: center top;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* The bubble becomes a flat ball. */
+:root[data-style="neo"] .bubble {
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: var(--nb-line);
+  background: var(--nb-lead);
+  box-shadow: var(--nb-shadow);
+}
+
+/* ---- Type: chunky display headings, sturdier body text ---- */
+:root[data-style="neo"] .site { font-weight: 500; }
+:root[data-style="neo"] .site .section-title {
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+
+/* ---- Blocks ---- */
+:root[data-style="neo"] :is(.photo-circle, .id-face, .id-qr, .id-time, .tl-job, .company-logo, .project-card, .project-shot, .tech-tag, .theme-toggle, .icon-link, .flip-btn) {
+  border: var(--nb-line);
+  border-radius: var(--nb-r);
+  box-shadow: var(--nb-shadow);
+}
+/* Text on the wallpaper turns into labels; inside a block it is just text. */
+:root[data-style="neo"] .wall { background: none; padding: 0; margin: 0; }
+:root[data-style="neo"] :is(.section-title, .tl-label) .wall {
+  display: inline-block;
+  border: var(--nb-line);
+  border-radius: var(--nb-r);
+  box-shadow: var(--nb-shadow);
+}
+:root[data-style="neo"] .section-title .wall { background: var(--nb-lead); padding: 6px 16px 8px; transform: rotate(-2deg); }
+:root[data-style="neo"] .tl-label .wall { background: var(--nb-a); padding: 2px 10px; }
+
+/* ---- Identity card ---- */
+:root[data-style="neo"] .photo-circle { transform: rotate(-3deg); background: #000; }
+.neo-sticker {
+  position: absolute;
+  right: -22px;
+  bottom: -20px;
+  width: 80px;
+  height: 80px;
+  transform: rotate(10deg);
+  pointer-events: none;
+}
+.neo-sticker-face { fill: var(--nb-b); stroke: #000; stroke-width: 3; stroke-linejoin: round; }
+.neo-sticker-smile { fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; }
+
+:root[data-style="neo"] .id-front { background: var(--nb-a); }
+:root[data-style="neo"] .id-back { background: var(--nb-b); }
+:root[data-style="neo"] .id-face { padding: 17px calc(var(--face-x, 26px) - 3px); }
+:root[data-style="neo"] .flip-hint { background: var(--nb-lead); color: #000; font-weight: 900; border-radius: 5px; }
+:root[data-style="neo"] .hero-tagline { font-weight: 600; }
+:root[data-style="neo"] .fact-row { font-weight: 700; }
+:root[data-style="neo"] .fact-row > span,
+:root[data-style="neo"] .fact-row > span:first-child {
+  padding: 2px 10px;
+  border: var(--nb-line);
+  border-radius: var(--nb-r);
+  background: #fff;
+}
+:root[data-style="neo"] .id-time { padding: 6px 12px 8px; background: #fff; }
+:root[data-style="neo"] .id-time-label { font-weight: 700; }
+:root[data-style="neo"] .id-time-value { font-weight: 700; font-size: 22px; }
+:root[data-style="neo"] .id-qr { box-sizing: border-box; background: #fff; }
+
+/* ---- Work ---- */
+:root[data-style="neo"] .timeline::before { left: 34px; width: 3px; border-radius: 0; background: #000; }
+:root[data-style="neo"] .tl-label { margin-left: 0; margin-bottom: 12px; }
+:root[data-style="neo"] .tl-list { gap: 16px; margin-bottom: 20px; }
+:root[data-style="neo"] .tl-list:last-child { margin-bottom: 0; }
+:root[data-style="neo"] .tl-label { position: relative; }
+:root[data-style="neo"] .tl-job { padding: 10px 16px 10px 10px; background: #fff; }
+:root[data-style="neo"] .tl-job.is-current { background: var(--nb-c); }
+:root[data-style="neo"] .tl-role { font-weight: 700; }
+:root[data-style="neo"] .company-logo:not(.is-link) { box-shadow: none; }
+
+/* ---- Projects ---- */
+/* 4px less on each side, so the open card's shadow isn't cut at the column's edge. */
+:root[data-style="neo"] .carousel { --card-open-w: min(640px, calc(100cqi - 8px)); }
+:root[data-style="neo"] .project-card.is-side::after { opacity: 0; }
+:root[data-style="neo"] .project-card .project-card-head {
+  border-radius: 0;
+  background: var(--nb-b);
+  color: #000;
+}
+:root[data-style="neo"] .project-card:not(.open) .project-card-head { padding: 10px 16px 12px; border-top: var(--nb-line); }
+:root[data-style="neo"] .project-card.open .project-card-head { padding: 12px 21px; border-bottom: var(--nb-line); }
+:root[data-style="neo"] .project-card .project-card-head .project-full { color: #000; opacity: 1; }
+:root[data-style="neo"] .project-card.is-active:not(.open):hover .project-full { color: #000; opacity: 1; }
+:root[data-style="neo"] .project-name { font-family: 'Unbounded', Georgia, sans-serif; font-weight: 900; font-size: 17px; }
+:root[data-style="neo"] .project-cover { border-radius: 0; }
+:root[data-style="neo"] .project-card-body-inner,
+:root[data-style="neo"] .carousel-sizer .project-card-body-inner { padding: 18px 25px 20px 21px; }
+:root[data-style="neo"] .project-shot { margin: 0 0 18px; box-sizing: border-box; }
+:root[data-style="neo"] .tech-tags { gap: 10px; }
+:root[data-style="neo"] .tech-tag { background: var(--nb-c); font-weight: 700; padding: 3px 10px; box-shadow: none; }
+:root[data-style="neo"] .carousel-controls { margin-top: 20px; }
+:root[data-style="neo"] .carousel-dots { gap: 6px; }
+:root[data-style="neo"] .carousel-dot::before { inset: 4px; box-sizing: border-box; border: var(--nb-line); border-radius: 4px; background: #fff; }
+:root[data-style="neo"] .carousel-dot:hover::before { background: var(--nb-c); }
+:root[data-style="neo"] .carousel-dot.is-active::before { background: var(--nb-lead); transform: none; }
+
+/* ---- Buttons ---- */
+:root[data-style="neo"] .site .icon-link { color: #000; background: #fff; }
+/* A flat colour for each contact button. */
+:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n + 2) { background: var(--nb-a); }
+:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n) { background: var(--nb-c); }
+:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n + 4) { background: var(--nb-b); }
+:root[data-style="neo"] .site .contact-actions .resume-link { background: var(--nb-lead); font-weight: 700; }
+:root[data-style="neo"] .site .project-link { background: var(--nb-a); }
+:root[data-style="neo"] .site .chess-link { background: var(--nb-c); }
+:root[data-style="neo"] .site .style-btn[aria-pressed="true"] { background: var(--nb-lead); }
+:root[data-style="neo"] .site .style-btn { padding: 0 9px; }
+:root[data-style="neo"] .site .chess-link { padding: 0 8px; }
+:root[data-style="neo"] .chess-rating-label { opacity: 1; }
+:root[data-style="neo"] .icon-swap-b { color: #000; }
+:root[data-style="neo"] .contact-actions { gap: 14px; }
+
+/* Holding Resume fills it with a second flat colour. */
+:root[data-style="neo"] .hold-btn .hold-fill,
+:root[data-style="neo"] .hold-btn.is-done .hold-fill { background: var(--nb-a); opacity: 1; }
+
+/* The theme button: the row inside is lined up with the outer edge, and the knob is a colour block. */
+:root[data-style="neo"] .toggle-row { top: -3px; right: -3px; }
+:root[data-style="neo"] .theme-toggle.is-turned .toggle-row { right: auto; left: -3px; }
+:root[data-style="neo"] .toggle-knob { border-radius: 0; background: var(--nb-lead); box-shadow: 0 0 0 3px #000; }
+:root[data-style="neo"] .toggle-slot.is-on { color: #000; }
+:root[data-style="neo"] .flip-btn { background: #fff; color: #000; font-weight: 700; }
+
+/* ---- Press: hovering starts the move, pressing pushes the block all the way
+   into its shadow. The style button stays pressed in while the style is on. ---- */
+:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn) {
+  transform: none;
+  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, width var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1),
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000;
+  }
+}
+:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
+:root[data-style="neo"] .site .hold-btn.is-holding,
+:root[data-style="neo"] .site .style-btn[aria-pressed="true"] {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #000;
+}
+/* The front project card presses in too. It uses the separate translate
+   property because transform already places it on the ring. */
+:root[data-style="neo"] .project-card,
+:root[data-style="neo"] .project-card.open,
+:root[data-style="neo"] .project-card.is-active:hover { box-shadow: var(--nb-shadow); }
+:root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 #000;
+}
+
+/* ---- Keyboard focus: a blue ring outside the border and its shadow ---- */
+:root[data-style="neo"] .site :focus-visible { outline: 4px solid var(--nb-focus); outline-offset: 5px; }
+:root[data-style="neo"] .site .project-card-head:focus-visible { outline-offset: -9px; }
+:root[data-style="neo"] .site .carousel-dot:focus-visible { outline-width: 3px; outline-offset: 0; border-radius: 6px; }
+
+/* ---- Reduced motion: nothing moves or eases. A press shows as the outer
+   shadow flipping to the inside instead. ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn, .hold-btn.is-holding, .style-btn[aria-pressed="true"]),
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):is(:hover, :active) {
+    transform: none;
+    transition: none;
+  }
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
+  :root[data-style="neo"] .site .hold-btn.is-holding,
+  :root[data-style="neo"] .site .style-btn[aria-pressed="true"] { box-shadow: inset 4px 4px 0 #000; }
+  :root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active { translate: none; }
+}
+
+/* The icon buttons are one size, as tall as Resume. */
+@media (min-width: 481px) {
+  :root[data-style="neo"] .id-back-actions { gap: 14px; }
+  :root[data-style="neo"] .site .contact-actions .icon-link:not(.resume-link) { width: 52px; height: 52px; padding: 0; }
+}
+
+/* ---- Phones ---- */
+/* No side cards: cut off at the screen's edge, their borders would be missing a side. */
+@media (max-width: 640px) {
+  :root[data-style="neo"] .project-card.is-side { opacity: 0; pointer-events: none; }
+}
+@media (max-width: 700px) {
+  :root[data-style="neo"] .hero { gap: 26px; }
+}
+@media (max-width: 480px) {
+  :root[data-style="neo"] .contact-actions { gap: 8px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 5 * 8px - 4px) / 6)); }
+  :root[data-style="neo"] .id-back-actions { gap: 8px; }
+  :root[data-style="neo"] .id-time { padding: 4px 8px 6px; }
+  :root[data-style="neo"] .id-time-value { font-size: 18px; }
+  :root[data-style="neo"] .hold-btn .hold-fill { border-radius: 0; }
+  :root[data-style="neo"] .hold-btn:is(.is-hint, .is-done) .hold-label {
+    border: var(--nb-line);
+    border-radius: var(--nb-r);
+    background: var(--nb-a);
+    color: #000;
+  }
+}

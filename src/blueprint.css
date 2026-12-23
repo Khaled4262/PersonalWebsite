@@ -1,0 +1,240 @@
+/* Blueprint page style, switched on by its button on the identity card's back
+   (see PAGE_STYLES in PersonalWebsite.jsx). Loaded after PersonalWebsite.css
+   and scoped to :root[data-style="blueprint"], so the normal look is untouched
+   and deleting this file removes the style.
+
+   The rules of the look:
+   - one ink on one paper: white on blue with the dark theme, blue on white
+     with the light one. Nothing else has a colour, except an opened project's
+     screenshot (the real thing, next to its drawing)
+   - everything is drawn with thin lines; no shadows, glows or rounded panels
+   - filled shapes only for hover, pressed and selected states
+   - drawing marks: graph paper, centre lines, corner crosses and dimension
+     lines with the card's real size */
+
+:root[data-style="blueprint"] {
+  --bp-paper: #0f3d8c;
+  --bp-ink: #f0f5ff;
+  --bp-shade: #0f3d8c; /* the darkest tone in a tinted picture */
+  --bp-fine: rgba(240, 245, 255, 0.07);
+  --bp-grid: rgba(240, 245, 255, 0.16);
+  --bp-pencil: #ffd24a; /* keyboard focus only */
+  --bp-line: 1px solid var(--bp-ink);
+
+  --bg: var(--bp-paper);
+  --bg-raised: var(--bp-paper);
+  --ink: var(--bp-ink);
+  --ink-dim: #c3d6f8;
+  --line: var(--bp-ink);
+  --line-bright: var(--bp-ink);
+  --accent: var(--bp-ink);
+  --accent-dim: var(--bp-ink);
+  --on-accent: var(--bp-paper);
+  --highlight: var(--bp-ink);
+  --initials: var(--bp-ink);
+}
+:root[data-style="blueprint"][data-theme="light"] {
+  --bp-paper: #f1f5fb;
+  --bp-ink: #123f91;
+  --bp-shade: #123f91;
+  --bp-fine: rgba(18, 63, 145, 0.07);
+  --bp-grid: rgba(18, 63, 145, 0.17);
+  --bp-pencil: #c4122f;
+  --ink-dim: #3c5c9c;
+}
+
+:root[data-style="blueprint"] .site ::selection { background: var(--bp-ink); color: var(--bp-paper); }
+
+/* Graph paper: a line every 22px, a stronger one every 110px. */
+:root[data-style="blueprint"] .site::before {
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(var(--bp-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-fine) 1px, transparent 1px);
+  background-size: 110px 110px, 110px 110px, 22px 22px, 22px 22px;
+  background-position: center top;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* The bubble becomes a drifting centre mark: a circle with a cross through it. */
+:root[data-style="blueprint"] .bubble {
+  left: -12px;
+  top: -12px;
+  width: 25px;
+  height: 25px;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    linear-gradient(var(--bp-ink), var(--bp-ink)) center / 1px 100% no-repeat,
+    linear-gradient(var(--bp-ink), var(--bp-ink)) center / 100% 1px no-repeat;
+}
+:root[data-style="blueprint"] .bubble::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: var(--bp-line);
+  border-radius: 50%;
+}
+
+/* ---- Type: drafting capitals for headings and labels ---- */
+:root[data-style="blueprint"] :is(.section-title, .project-name, .flip-hint, .id-time-value, .flip-btn, .style-btn-label, .chess-rating, .hold-label, .fact-row) {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+}
+/* A section title runs on into a line, like a section mark on a drawing. */
+:root[data-style="blueprint"] .site .section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+:root[data-style="blueprint"] .section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--bp-ink);
+}
+:root[data-style="blueprint"] .wall { border-radius: 0; }
+
+/* ---- Pictures: a photo printed in one ink. The grey picture is screened over
+   the ink's dark tone, so shadows turn blue and highlights turn white. ---- */
+:root[data-style="blueprint"] .photo-circle { background: var(--bp-shade); isolation: isolate; }
+:root[data-style="blueprint"] .photo-circle img { filter: grayscale(1) contrast(1.15) brightness(1.1); mix-blend-mode: screen; }
+:root[data-style="blueprint"] .project-card .project-cover { filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; }
+:root[data-style="blueprint"] .project-card:not(.open) { background: var(--bp-shade); isolation: isolate; }
+/* Logos are drawn for white tiles and some are see-through, so the ink goes on
+   top of the tile instead. On blue paper they are printed in reverse. */
+:root[data-style="blueprint"] .company-logo { background: #fff; isolation: isolate; }
+:root[data-style="blueprint"] .company-logo img { filter: grayscale(1) brightness(0.68) contrast(3.2); }
+:root[data-style="blueprint"][data-theme="dark"] .company-logo { background: #000; }
+:root[data-style="blueprint"][data-theme="dark"] .company-logo img { filter: grayscale(1) brightness(0.68) contrast(3.2) invert(1); }
+:root[data-style="blueprint"] .company-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bp-shade);
+  mix-blend-mode: screen;
+}
+
+/* ---- Identity card ---- */
+:root[data-style="blueprint"] .photo-circle { border: var(--bp-line); box-shadow: none; }
+/* Centre lines through the photo; they only show where they stick out of it. */
+:root[data-style="blueprint"] .photo-wrap::before,
+:root[data-style="blueprint"] .photo-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--bp-ink);
+}
+:root[data-style="blueprint"] .photo-wrap::before { left: 50%; top: -14px; bottom: -14px; width: 1px; }
+:root[data-style="blueprint"] .photo-wrap::after { top: 50%; left: -14px; right: -14px; height: 1px; }
+:root[data-style="blueprint"] .photo-circle { position: relative; }
+
+:root[data-style="blueprint"] .id-face { border-radius: 0; box-shadow: none; border: var(--bp-line); padding: 19px calc(var(--face-x, 26px) - 1px); }
+/* Corner crosses: the four edges run on a little past each corner. */
+:root[data-style="blueprint"] .id-face::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  --c: linear-gradient(var(--bp-ink), var(--bp-ink));
+  background:
+    var(--c) 8px 0 / 1px 8px, var(--c) 0 8px / 8px 1px,
+    var(--c) calc(100% - 8px) 0 / 1px 8px, var(--c) 100% 8px / 8px 1px,
+    var(--c) 8px 100% / 1px 8px, var(--c) 0 calc(100% - 8px) / 8px 1px,
+    var(--c) calc(100% - 8px) 100% / 1px 8px, var(--c) 100% calc(100% - 8px) / 8px 1px;
+  background-repeat: no-repeat;
+}
+:root[data-style="blueprint"] .flip-hint { letter-spacing: 0.06em; text-transform: uppercase; }
+:root[data-style="blueprint"] .fact-row { font-weight: 400; }
+:root[data-style="blueprint"] .fact-row > span,
+:root[data-style="blueprint"] .fact-row > span:first-child { padding: 3px 12px; border: var(--bp-line); color: var(--bp-ink); }
+:root[data-style="blueprint"] .id-qr { border-radius: 0; box-shadow: 0 0 0 1px var(--bp-ink); }
+:root[data-style="blueprint"] .id-time-value { letter-spacing: -0.02em; }
+
+/* Dimension lines (see Dimensions in the JSX). */
+.bp-dim {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--bp-ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1;
+}
+.bp-dim-value { padding: 0 8px; background: var(--bp-paper); }
+.bp-dim.is-width {
+  left: 0;
+  right: 0;
+  top: calc(100% + 12px);
+  height: 13px;
+  border: solid var(--bp-ink);
+  border-width: 0 1px;
+  background: linear-gradient(var(--bp-ink), var(--bp-ink)) center / 100% 1px no-repeat;
+}
+.bp-dim.is-height {
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 12px);
+  width: 13px;
+  border: solid var(--bp-ink);
+  border-width: 1px 0;
+  background: linear-gradient(var(--bp-ink), var(--bp-ink)) center / 1px 100% no-repeat;
+}
+.bp-dim.is-height .bp-dim-value { transform: rotate(-90deg); }
+@media (max-width: 900px) { .bp-dim.is-height { display: none; } }
+
+/* ---- Work ---- */
+/* The timeline is a centre line: long dash, short dash. */
+:root[data-style="blueprint"] .timeline::before {
+  width: 1px;
+  left: calc(var(--logo) / 2);
+  border-radius: 0;
+  background: repeating-linear-gradient(var(--bp-ink) 0 14px, transparent 14px 18px, var(--bp-ink) 18px 21px, transparent 21px 25px);
+}
+:root[data-style="blueprint"] .company-logo { border-radius: 0; box-shadow: 0 0 0 1px var(--bp-ink); }
+:root[data-style="blueprint"] .tl-job.is-current .company-logo { box-shadow: 0 0 0 1px var(--bp-ink), 0 0 0 4px var(--bp-paper), 0 0 0 5px var(--bp-ink); }
+
+/* ---- Projects ---- */
+:root[data-style="blueprint"] .project-card { border-radius: 0; }
+:root[data-style="blueprint"] .project-card .project-card-head { border-radius: 0; background: var(--bp-paper); color: var(--bp-ink); }
+:root[data-style="blueprint"] .project-card:not(.open) .project-card-head { padding: 10px 16px 12px; border-top: var(--bp-line); }
+:root[data-style="blueprint"] .project-card.open .project-card-head { padding: 14px 22px 12px; border-bottom: var(--bp-line); }
+:root[data-style="blueprint"] .project-card .project-card-head .project-full,
+:root[data-style="blueprint"] .project-card.is-active:not(.open):hover .project-full { color: var(--ink-dim); opacity: 1; }
+:root[data-style="blueprint"] .project-card.is-active:not(.open):hover .project-card-head { background: var(--bp-ink); color: var(--bp-paper); }
+:root[data-style="blueprint"] .project-card.is-active:not(.open):hover .project-card-head .project-full { color: var(--bp-paper); }
+:root[data-style="blueprint"] .project-card-body-inner { padding: 18px 22px 20px; }
+:root[data-style="blueprint"] .project-shot { margin: 0 0 16px; border-radius: 0; box-shadow: 0 0 0 1px var(--bp-ink); }
+:root[data-style="blueprint"] .tech-tag { font-family: 'Space Mono', monospace; border-radius: 0; color: var(--bp-ink); }
+:root[data-style="blueprint"] .carousel-dot::before { inset: 7px; box-sizing: border-box; border: var(--bp-line); background: var(--bp-paper); }
+:root[data-style="blueprint"] .carousel-dot:hover::before,
+:root[data-style="blueprint"] .carousel-dot.is-active::before { background: var(--bp-ink); }
+
+/* ---- Buttons: a thin outline that fills with ink on hover ---- */
+:root[data-style="blueprint"] .site :is(.theme-toggle, .icon-link, .copy-email.is-copied),
+:root[data-style="blueprint"] .site :is(.theme-toggle, .icon-link):hover,
+:root[data-style="blueprint"] .carousel .project-card,
+:root[data-style="blueprint"] .carousel .project-card.is-active:hover { box-shadow: 0 0 0 1px var(--bp-ink); }
+:root[data-style="blueprint"] .site .style-btn[aria-pressed="true"] { background: var(--bp-ink); color: var(--bp-paper); }
+:root[data-style="blueprint"] .site .copy-email.is-copied { background: var(--bp-ink); }
+:root[data-style="blueprint"] .icon-swap-b { color: var(--bp-paper); }
+:root[data-style="blueprint"] .chess-rating-label { opacity: 1; }
+
+/* Keyboard focus: a pencil line in a colour nothing else has. */
+:root[data-style="blueprint"] .site :focus-visible { outline: 2px solid var(--bp-pencil); outline-offset: 4px; }
+:root[data-style="blueprint"] .site .project-card-head:focus-visible { outline-offset: -5px; }
+:root[data-style="blueprint"] .site .project-card:not(.open):hover .project-card-head:focus-visible { outline-color: var(--bp-paper); }
+
+/* ---- Phones ---- */
+@media (max-width: 700px) {
+  :root[data-style="blueprint"] .hero { gap: 28px; }
+}
+/* No side cards: cut off at the screen's edge, their outlines would be missing a side. */
+@media (max-width: 640px) {
+  :root[data-style="blueprint"] .project-card.is-side { opacity: 0; pointer-events: none; }
+}

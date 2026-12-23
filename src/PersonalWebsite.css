@@ -154,6 +154,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   justify-content: center;
   gap: 28px;
 }
+.photo-wrap { flex: none; position: relative; }
 .photo-circle {
   width: 148px;
   height: 148px;
@@ -195,7 +196,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 26px;
+  padding: 20px var(--face-x, 26px);
   border-radius: 20px;
   background: var(--bg-raised);
   box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1px var(--line-bright);
@@ -214,6 +215,26 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   color: var(--accent);
 }
 .id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.id-back-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Page style button (see PAGE_STYLES in the JSX): a round button that grows
+   into a pill with the style's name on hover or keyboard focus. Filled while
+   its style is on. No label at the widths where the row has no room for it. */
+.site .style-btn { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; gap: 0; border: none; font: inherit; cursor: pointer; }
+.style-btn-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-size: 14px;
+  font-weight: 700;
+  transition: max-width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.2s ease, margin 0.3s ease;
+}
+@media (min-width: 760px), (min-width: 560px) and (max-width: 700px) {
+  .style-btn:focus-visible .style-btn-label { max-width: 9em; opacity: 1; margin: 0 3px 0 8px; }
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 560px) and (max-width: 700px) and (hover: hover) {
+  .style-btn:hover .style-btn-label { max-width: 9em; opacity: 1; margin: 0 3px 0 8px; }
+}
 /* Chess.com: a round pawn button that grows into a pill with the live rating
    on hover or keyboard focus; on touch screens after a tap on the pawn. */
 .site .chess-link { min-width: 44px; min-height: 44px; height: 44px; padding: 0 11px; gap: 0; }
@@ -236,6 +257,21 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .chess-link.is-revealed .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
+/* Phones: a slightly smaller QR code, so the three buttons fit in one row beside it. */
+@media (max-width: 400px) {
+  .id-back { gap: 16px; }
+  .id-back-actions { gap: 6px; }
+  .id-qr { width: 120px; height: 120px; }
+}
+/* While a tap shows the chess rating, its pill takes the whole row for those
+   6 seconds, so the card doesn't grow and push the page down. */
+@media (max-width: 559px) {
+  .id-back-actions:has(.chess-link.is-revealed) .style-btn { display: none; }
+}
+@media (max-width: 370px) {
+  .id-back { --face-x: 18px; }
+  .id-qr { width: 108px; height: 108px; }
+}
 /* Flip hint: one quick half-turn wiggle on every load, starting once the
    signature has finished drawing (about 3.3s). */
 .id-card.is-nudging { animation: id-nudge 0.7s ease-in-out 3.6s 1; }
@@ -271,6 +307,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .style-btn-label, .chess-rating { transition: none; }
   .id-card { transition: none; }
   .id-card.is-nudging { animation: none; }
 }
