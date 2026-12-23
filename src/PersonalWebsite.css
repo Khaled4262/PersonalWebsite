@@ -141,7 +141,7 @@ html, body { background: var(--bg); }
 .theme-toggle.is-slide .toggle-knob { transition: left var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1), background var(--step, 230ms) ease; }
 /* Sections sit close together; the page's top and bottom get a bit more room. */
 /* One page width for every section: the hero (photo + identity card) is
-   stretched to it, and Work, Projects and Contact use the same edges. */
+   stretched to it, and every other section uses the same edges. */
 /* One spacing scale on every screen: 32px between sections (16px padding
    above and below each), 16px from a section title to its content, and the
    same room under the last section as above the first. */
@@ -174,7 +174,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   font-size: 52px;
   color: var(--accent);
 }
-.hero-info { flex: 1; position: relative; display: flex; }
+.hero-info { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 18px; }
 
 /* ---- Identity card: flips to an ID-badge back (see Hero in the JSX) ---- */
 .id-card {
@@ -273,7 +273,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   .id-back { --face-x: 18px; }
   .id-qr { width: 108px; height: 108px; }
 }
-/* Flip hint: one quick half-turn wiggle on every load, starting once the
+/* One quick half-turn wiggle on every load, starting once the
    signature has finished drawing (about 3.3s). */
 .id-card.is-nudging { animation: id-nudge 0.7s ease-in-out 3.6s 1; }
 @keyframes id-nudge {
@@ -282,54 +282,40 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   52% { transform: perspective(1400px) rotateY(12deg); }
   76% { transform: perspective(1400px) rotateY(-4deg); }
 }
-/* With the wiggle the whole front fills with the main colour (violet or pink)
-   and says "Double tap me!" (on every device): it fades in
-   and out in 150ms and holds for about 1.2s so it can be read. */
 .id-face { position: relative; }
-.flip-hint {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  font-family: 'Unbounded', sans-serif;
-  font-size: clamp(20px, 3.4vw, 26px);
-  font-weight: 600;
-  background: var(--accent);
-  color: var(--on-accent);
-  pointer-events: none;
-  opacity: 0;
-  animation: hint-fill 1.5s linear 3.6s 1 both;
-}
-@keyframes hint-fill {
-  0% { opacity: 0; }
-  10%, 90% { opacity: 1; }
-  100% { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .style-btn-label, .chess-rating { transition: none; }
   .id-card { transition: none; }
   .id-card.is-nudging { animation: none; }
 }
-/* Keyboard way to flip: hidden until it gets focus. */
+/* Flip icon in the corner of each face. Drawn small; ::after makes it 44px to tap. */
 .flip-btn {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: 10px;
+  bottom: 10px;
   z-index: 3;
-  padding: 6px 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: none;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 13px;
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-dim);
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.flip-btn:focus-visible { opacity: 1; pointer-events: auto; }
+.flip-btn::after { content: ""; position: absolute; inset: -6px; }
+@media (hover: hover) {
+  .flip-btn:hover { background: var(--accent); color: var(--on-accent); }
+}
+/* Phones: tucked further into the corner, and on the back its tap area grows
+   only toward the edges, so it doesn't cover the Chess.com button. */
+@media (max-width: 480px) {
+  .flip-btn { right: 6px; bottom: 6px; }
+  .id-back .flip-btn::after { inset: 0 -6px -6px 0; }
+}
 .hero-eyebrow { font-size: 13.5px; color: var(--accent); margin-bottom: 10px; }
 .hero h1 { font-size: clamp(32px, 4.6vw, 46px); }
 .hero-tagline { margin-top: 12px; max-width: 42ch; color: var(--ink-dim); font-size: 16px; }
@@ -453,7 +439,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 /* Opened, the front card grows to --card-open-w and to the height its details need. */
 .carousel-stage.is-open { height: max(var(--id-card-h, 204px), var(--open-h, 0px)); }
-.carousel-sizer { position: absolute; top: 0; left: 0; width: var(--card-open-w); visibility: hidden; pointer-events: none; }
+.carousel-sizer { position: absolute; top: 0; left: 0; width: var(--card-open-w); height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .carousel-sizer .project-card { display: block; }
 .carousel-ring .project-card {
   position: absolute;
@@ -591,7 +577,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 :root:not([data-theme="light"]) .only-light { display: none; }
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
-/* The "</>" GitHub button: a round icon button like the contact ones. */
+/* The "</>" GitHub button: a round icon button like the link ones. */
 .site .project-link { margin-top: 12px; padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
 
 /* Dots under the ring. */
@@ -621,7 +607,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   .carousel-ring .project-card, .project-card, .project-card-body { transition: none; }
 }
 
-.contact-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; }
+.link-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; }
 .icon-link {
   display: inline-flex;
   align-items: center;
@@ -660,7 +646,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 @media (prefers-reduced-motion: reduce) {
   .icon-swap > span { transition: opacity 0.15s ease; transform: none !important; }
 }
-/* The main action: the biggest, only filled button in the section. */
+/* The main action: the biggest button in its row. */
 .site .resume-link {
   font-size: 15px;
   font-weight: 700;
@@ -675,29 +661,6 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
     translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* ---- Hold to download (Resume) ---- */
-.hold-btn {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-.hold-btn .hold-fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: currentColor;
-  opacity: 0.22;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.25s ease;
-}
-.hold-btn.is-holding .hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 800ms) linear; }
-.hold-btn.is-done .hold-fill { transform: scaleX(1); opacity: 0.12; transition: opacity 0.3s ease; }
-.site .hold-btn.is-holding { transform: scale(0.97); }
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -710,32 +673,12 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   border: 0;
 }
 
-.contact-actions > * { flex: none; }
-/* Keep the six contact buttons on one line on phones: Resume becomes an
-   icon button like the rest, and every button shrinks to fit the row (never
-   larger than 44px). */
+.link-row > * { flex: none; }
+/* Phones: slimmer buttons, so Resume keeps its label and the row fits 320px screens. */
 @media (max-width: 480px) {
-  .contact-actions { gap: 5px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 5 * 5px) / 6)); }
-  .contact-actions .icon-link,
-  .site .contact-actions .resume-link { width: var(--btn); height: var(--btn); min-width: 0; min-height: 0; padding: 0; }
-  .hold-btn .hold-label { display: none; }
-  /* A quick tap still says "Hold to download", as a small bubble above the
-     icon (the button stops clipping so the bubble can stick out). */
-  .site .contact-actions .hold-btn { overflow: visible; }
-  .hold-btn .hold-fill { border-radius: inherit; }
-  .hold-btn.is-hint .hold-label, .hold-btn.is-done .hold-label {
-    display: block;
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 0;
-    padding: 5px 10px;
-    border-radius: 999px;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: 600;
-    background: var(--accent);
-    color: var(--on-accent);
-  }
+  .hero-links { gap: 8px; }
+  .hero-links .icon-link { width: 44px; height: 44px; min-width: 0; min-height: 0; padding: 0; }
+  .site .hero-links .resume-link { width: auto; min-height: 0; padding: 0 16px; }
 }
 
 @media (max-width: 700px) {

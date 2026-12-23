@@ -1,7 +1,7 @@
 /**
  * Personal website — Khaled Al Tamimi
  * ----------------------------------------------------------------
- * Single-page React component. Sections: Hero / Work / Projects / Contact.
+ * Single-page React component. Sections: Hero / Work / Projects / SiteLinks.
  *
  * TO EDIT CONTENT:
  *   - WORK      -> object below, current and previous jobs
@@ -13,14 +13,14 @@
  *   - Photo: drop a file at /public/profile.jpg (circle crop is automatic).
  *     If the image fails to load, it falls back to your initials.
  *   - Resume: drop a file at /public/resume.pdf — the "Resume" button
- *     downloads it directly.
+ *     opens it in a new tab.
  *
  * Colors, type, and spacing are all defined as CSS variables at the top
  * of PersonalWebsite.css — change a variable once, it updates everywhere.
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
+import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip, Rotate3d } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
@@ -488,20 +488,61 @@ function NeoSticker() {
   );
 }
 
+// The small flip icon in the card's corner. Each face has its own, so the icon
+// turns with the card.
+function FlipButton({ ref, onFlip }) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="flip-btn"
+      aria-label="Flip card"
+      title="Flip card"
+      onClick={onFlip}
+      // Clicks and taps here shouldn't also count toward the card's double tap.
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+    >
+      <Rotate3d size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
+// The links people come for: resume, GitHub, LinkedIn and email.
+function HeroLinks() {
+  return (
+    <div className="link-row hero-links">
+      <a className="icon-link resume-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer" data-magnetic="0.2">
+        <FileText size={18} aria-hidden="true" />
+        Resume
+        <span className="visually-hidden"> (PDF, opens in a new tab)</span>
+      </a>
+      <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-magnetic="0.35">
+        <Github size={22} />
+      </a>
+      <a className="icon-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" data-magnetic="0.35">
+        <Linkedin size={21} />
+      </a>
+      <CopyEmailButton />
+    </div>
+  );
+}
+
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time, the page style buttons and the Chess.com button. Double-click
-// it (or double-tap on a phone), or use the "Flip card" button that shows when
-// tabbing with the keyboard.
+// the local time, the page style buttons and the Chess.com button. Click the
+// flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
+const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
+
 function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   const [flipped, setFlipped] = useState(false);
-  // On every load the card wiggles once and pulses in the theme colour (after
-  // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
+  // On every load the card wiggles once (after the signature has drawn) to hint
+  // that it can be flipped. Stops early if the card is flipped first.
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
-  const lastTouchFlip = useRef(0);
-  // With the wiggle the whole card fills with the main colour and says "Double tap me!" (on every device)
-  // for a moment. Never again once the card has been flipped.
-  const [hinting, setHinting] = useState(true);
+  const lastFlip = useRef(-FLIP_GAP_MS);
+  const frontFlipRef = useRef(null);
+  const backFlipRef = useRef(null);
+  const moveFocus = useRef(false);
   const cardRef = useRef(null);
   const { modes } = PAGE_STYLES.find((s) => s.id === pageStyle);
 
@@ -519,11 +560,20 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   }, []);
 
   const flip = () => {
+    const now = performance.now();
+    if (now - lastFlip.current < FLIP_GAP_MS) return;
+    lastFlip.current = now;
     window.getSelection()?.removeAllRanges(); // a double-click would select a word
+    moveFocus.current = [frontFlipRef.current, backFlipRef.current].includes(document.activeElement);
     setNudging(false);
-    setHinting(false);
     setFlipped((f) => !f);
   };
+  // The hidden face can't hold focus, so it moves to the icon on the face now showing.
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (flipped ? backFlipRef : frontFlipRef).current?.focus({ preventScroll: true });
+  }, [flipped]);
   // Phones don't reliably send dblclick, so double-taps are detected here.
   const onPointerUp = (e) => {
     if (e.pointerType !== "touch") return;
@@ -531,17 +581,11 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
     const near = Math.abs(e.clientX - prev.x) < 30 && Math.abs(e.clientY - prev.y) < 30;
     if (e.timeStamp - prev.t < 320 && near) {
       lastTap.current = { t: 0, x: 0, y: 0 };
-      lastTouchFlip.current = e.timeStamp;
       flip();
     } else {
       lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
     }
   };
-  const onDoubleClick = (e) => {
-    if (e.timeStamp - lastTouchFlip.current < 600) return; // already flipped by the double-tap
-    flip();
-  };
-
   return (
     <section className="hero" id="hero">
       <div className="photo-wrap">
@@ -554,16 +598,11 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
         <div
           ref={cardRef}
           className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
-          onDoubleClick={onDoubleClick}
+          onDoubleClick={flip}
           onPointerUp={onPointerUp}
           onAnimationEnd={(e) => e.target === e.currentTarget && setNudging(false)}
         >
           <div className="id-face id-front" inert={flipped}>
-            {hinting && (
-              <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
-                Double tap me!
-              </span>
-            )}
             <div className="hero-eyebrow"></div>
             <h1>
               <span className="visually-hidden">Khaled Al Tamimi</span>
@@ -575,6 +614,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
             <div className="fact-row">
               <span>{num("BCS '28, UNB")}</span>
             </div>
+            <FlipButton ref={frontFlipRef} onFlip={flip} />
           </div>
           <div className="id-face id-back" inert={!flipped}>
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
@@ -587,11 +627,10 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
                 <ChessButton />
               </div>
             </div>
+            <FlipButton ref={backFlipRef} onFlip={flip} />
           </div>
         </div>
-        <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
-          Flip card
-        </button>
+        <HeroLinks />
       </div>
     </section>
   );
@@ -914,86 +953,6 @@ function Projects() {
   );
 }
 
-// Hold-to-download: press and hold (mouse, touch, or Enter/Space) and the
-// button fills up; when it's full the download starts. Letting go early
-// cancels it. A quick click just shows "Hold to download".
-const HOLD_MS = 800;
-
-function HoldToDownload({ href, children }) {
-  const ref = useRef(null);
-  const timer = useRef(0);
-  const allowClick = useRef(false);
-  const [state, setState] = useState("idle"); // "idle" | "holding" | "hint" | "done"
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const start = () => {
-    if (state === "holding" || state === "done") return;
-    setState("holding");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      allowClick.current = true;
-      ref.current?.click(); // the real download, via the link's own href/download
-      setState("done");
-      timer.current = setTimeout(() => setState("idle"), 1600);
-    }, HOLD_MS);
-  };
-
-  const cancel = (showHint) => {
-    if (state !== "holding") return;
-    clearTimeout(timer.current);
-    setState(showHint ? "hint" : "idle");
-    if (showHint) timer.current = setTimeout(() => setState("idle"), 1400);
-  };
-
-  const isHoldKey = (e) => e.key === "Enter" || e.key === " ";
-
-  return (
-    <a
-      ref={ref}
-      className={`icon-link resume-link hold-btn is-${state}`}
-      data-magnetic="0.2"
-      href={href}
-      download
-      aria-describedby="resume-hold-hint"
-      style={{ "--hold-ms": `${HOLD_MS}ms` }}
-      onClick={(e) => {
-        // Only the click we fire ourselves (after a full hold) goes through.
-        if (allowClick.current) {
-          allowClick.current = false;
-          return;
-        }
-        e.preventDefault();
-      }}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        start();
-      }}
-      onPointerUp={() => cancel(true)}
-      onPointerLeave={() => cancel(false)}
-      onPointerCancel={() => cancel(false)}
-      onContextMenu={(e) => e.preventDefault()} // long-press menu on phones
-      onKeyDown={(e) => {
-        if (!isHoldKey(e)) return;
-        e.preventDefault(); // stop Enter's instant click and Space's page scroll
-        if (!e.repeat) start();
-      }}
-      onKeyUp={(e) => {
-        if (isHoldKey(e)) cancel(true);
-      }}
-      onBlur={() => cancel(false)}
-    >
-      <span className="hold-fill" aria-hidden="true" />
-      {state === "done" ? <Check size={18} /> : <Download size={18} />}
-      <span className="hold-label">{state === "hint" ? "Hold to download" : state === "done" ? "Downloading" : children}</span>
-      <span id="resume-hold-hint" className="visually-hidden">
-        Press and hold to download
-      </span>
-    </a>
-  );
-}
-
-// Everything in one row: the main action (Resume), then LinkedIn, GitHub and email.
 // Copies the email address instead of opening a mail app. The Gmail icon
 // morphs into a checkmark (in the theme's highlight colour) for 1.5s, and
 // screen readers hear "Email copied". If copying is blocked, it falls back to
@@ -1058,22 +1017,15 @@ function CopyEmailButton() {
   );
 }
 
-function Contact() {
+// About the site itself: its code, and a plain-text version for AI agents and
+// bots (public/llms.txt).
+function SiteLinks() {
   return (
-    <section id="contact" aria-label="Contact">
-      <div className="contact-actions">
-        <HoldToDownload href={RESUME_URL}>Resume</HoldToDownload>
-        <a className="icon-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-magnetic="0.35">
-          <Linkedin size={21} />
-        </a>
-        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-magnetic="0.35">
-          <Github size={22} />
-        </a>
-        <CopyEmailButton />
+    <section id="site-links" aria-label="About this site">
+      <div className="link-row">
         <a className="icon-link" href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer" aria-label="This website's source code on GitHub" title="This website's code" data-magnetic="0.35">
           <CodeXml size={22} strokeWidth={2.4} />
         </a>
-        {/* For AI agents and bots: a plain-text version of the site (public/llms.txt). */}
         <a className="icon-link" href="/llms.txt" target="_blank" rel="noopener" aria-label="Plain-text version for AI and bots (llms.txt)" title="Not a human? Read llms.txt" data-magnetic="0.35">
           <Bot size={22} strokeWidth={2.2} />
         </a>
@@ -1403,7 +1355,7 @@ export default function PersonalWebsite() {
         />
         <Work />
         <Projects />
-        <Contact />
+        <SiteLinks />
       </main>
     </div>
   );
