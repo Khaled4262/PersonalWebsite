@@ -1,7 +1,7 @@
-/* Neobrutalism page style, switched on by its button on the identity card's
-   back (see PAGE_STYLES in PersonalWebsite.jsx). Loaded after
-   PersonalWebsite.css and scoped to :root[data-style="neo"], so the normal
-   look is untouched and deleting this file removes the style.
+/* Neobrutalism page style, shown to half of first-time visitors and switched
+   on by its button on the identity card's back (see PAGE_STYLES in
+   PersonalWebsite.jsx). Loaded after PersonalWebsite.css and scoped to
+   :root[data-style="neo"], so the original look is untouched.
 
    The rules of the look:
    - every block has the same 3px solid black border (--nb-line)

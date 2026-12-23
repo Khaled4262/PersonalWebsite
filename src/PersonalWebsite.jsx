@@ -20,10 +20,9 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot, DraftingCompass } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
-import "./blueprint.css";
 import Signature from "./Signature.jsx";
 
 function Github({ size = 20 }) {
@@ -443,28 +442,28 @@ function ChessButton() {
 }
 
 // ---- Page styles -----------------------------------------------------------
-// Extra looks for the whole page, each with its own button on the card's back.
-// The content and layout stay the same; only the CSS changes. Clicking the
-// button again goes back to the normal look, and the choice is remembered
-// (localStorage "style", applied before paint by public/theme-init.js).
-// Both looks keep the light/dark button working; modes says what it switches
-// between, for screen readers.
+// Two looks for the whole page, each with its own button on the card's back.
+// The content and layout stay the same; only the CSS changes. A first-time
+// visitor gets one of them at random, 50/50 (see public/theme-init.js, which
+// also applies it before paint). The look is remembered (localStorage
+// "style"), so a refresh keeps it, and the buttons change it.
+// Both looks keep the light/dark button; modes says what it switches between,
+// for screen readers.
 // TO ADD ONE: add an entry here, its id to STYLES in theme-init.js, and a
 // stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
 const PAGE_STYLES = [
+  { id: "original", label: "Original", Icon: Grip, modes: { dark: "dark mode", light: "light mode" } },
   { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
-  { id: "blueprint", label: "Blueprint", Icon: DraftingCompass, modes: { dark: "blue paper", light: "white paper" } },
 ];
-const DEFAULT_MODES = { dark: "dark mode", light: "light mode" };
 
-function StyleButton({ label, Icon, on, onToggle }) {
+function StyleButton({ label, Icon, on, onPick }) {
   return (
     <button
       type="button"
       className="icon-link style-btn"
       aria-pressed={on}
       aria-label={`${label} theme`}
-      onClick={onToggle}
+      onClick={onPick}
       // Quick repeat clicks or taps here shouldn't count as the double tap that flips the card.
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
@@ -489,30 +488,11 @@ function NeoSticker() {
   );
 }
 
-// Blueprint only: dimension lines under and beside the identity card, showing
-// its real size on this screen in px.
-function Dimensions({ of }) {
-  const [size, setSize] = useState(null);
-  useEffect(() => {
-    const el = of.current;
-    if (!el || !("ResizeObserver" in window)) return;
-    const ro = new ResizeObserver(() => setSize([el.offsetWidth, el.offsetHeight]));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [of]);
-  if (!size) return null;
-  return size.map((px, i) => (
-    <span className={`bp-dim ${i ? "is-height" : "is-width"}`} key={i} aria-hidden="true">
-      <span className="bp-dim-value">{num(String(px))}</span>
-    </span>
-  ));
-}
-
 // The identity card flips over to an ID-badge back with a QR code of the site,
 // the local time, the page style buttons and the Chess.com button. Double-click
 // it (or double-tap on a phone), or use the "Flip card" button that shows when
 // tabbing with the keyboard.
-function Hero({ theme, onToggleTheme, pageStyle, onToggleStyle }) {
+function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   const [flipped, setFlipped] = useState(false);
   // On every load the card wiggles once and pulses in the theme colour (after
   // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
@@ -523,7 +503,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onToggleStyle }) {
   // for a moment. Never again once the card has been flipped.
   const [hinting, setHinting] = useState(true);
   const cardRef = useRef(null);
-  const modes = PAGE_STYLES.find((s) => s.id === pageStyle)?.modes ?? DEFAULT_MODES;
+  const { modes } = PAGE_STYLES.find((s) => s.id === pageStyle);
 
   // The project cards are as tall as this card: share its height as --id-card-h.
   useEffect(() => {
@@ -602,14 +582,13 @@ function Hero({ theme, onToggleTheme, pageStyle, onToggleStyle }) {
               <LocalTime />
               <div className="id-back-actions">
                 {PAGE_STYLES.map((s) => (
-                  <StyleButton key={s.id} label={s.label} Icon={s.Icon} on={pageStyle === s.id} onToggle={() => onToggleStyle(s.id)} />
+                  <StyleButton key={s.id} label={s.label} Icon={s.Icon} on={pageStyle === s.id} onPick={() => onPickStyle(s.id)} />
                 ))}
                 <ChessButton />
               </div>
             </div>
           </div>
         </div>
-        {pageStyle === "blueprint" && <Dimensions of={cardRef} />}
         <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
           Flip card
         </button>
@@ -1384,10 +1363,10 @@ function Bubble() {
 export default function PersonalWebsite() {
   // Starts from the theme theme-init.js already applied (the saved one, or dark).
   const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
-  // The page style on top of it: "default" or one of PAGE_STYLES.
+  // The page style (one of PAGE_STYLES) that theme-init.js applied: the visitor's saved one, or a coin flip.
   const [pageStyle, setPageStyle] = useState(() => {
     const saved = document.documentElement.getAttribute("data-style");
-    return PAGE_STYLES.some((s) => s.id === saved) ? saved : "default";
+    return PAGE_STYLES.some((s) => s.id === saved) ? saved : "original";
   });
   const contentRef = useRef(null);
   useRubberBand(contentRef);
@@ -1420,7 +1399,7 @@ export default function PersonalWebsite() {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
           pageStyle={pageStyle}
-          onToggleStyle={(id) => setPageStyle((s) => (s === id ? "default" : id))}
+          onPickStyle={setPageStyle}
         />
         <Work />
         <Projects />
