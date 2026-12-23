@@ -20,8 +20,10 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot } from "lucide-react";
+import { Download, Check, Sun, Moon, CodeXml, Bot, DraftingCompass } from "lucide-react";
 import "./PersonalWebsite.css";
+import "./neobrutalism.css";
+import "./blueprint.css";
 import Signature from "./Signature.jsx";
 
 function Github({ size = 20 }) {
@@ -53,6 +55,16 @@ function ChessPawn({ size = 20 }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
       <path d="M12 1.5a4 4 0 0 0-2.4 7.2H8.2a1.2 1.2 0 0 0 0 2.4h1.5c-.1 2.9-.9 5.4-3 7.4h10.6c-2.1-2-2.9-4.5-3-7.4h1.5a1.2 1.2 0 0 0 0-2.4h-1.4A4 4 0 0 0 12 1.5zM5.5 20a1.2 1.2 0 0 0-1.2 1.2v.1c0 .7.5 1.2 1.2 1.2h13a1.2 1.2 0 0 0 1.2-1.2v-.1a1.2 1.2 0 0 0-1.2-1.2z" />
+    </svg>
+  );
+}
+
+// A square with a thick outline and a hard shadow, for the Neobrutalism button.
+function NeoSquare({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
+      <path fillRule="evenodd" d="M2 2h16v16H2zM5 5v10h10V5z" />
+      <path d="M19.5 6.5H22V22H6.5v-2.5h13z" />
     </svg>
   );
 }
@@ -153,7 +165,9 @@ function Odometer({ value }) {
         {[...value].map((d, i) => (
           <span className="odo-digit" key={i} style={{ "--d": Number(d), "--i": i }}>
             <span className="odo-strip">
-              {STRIP.map((n, k) => <span key={k} className={n === "0" ? "zero" : undefined}>{n}</span>)}
+              {STRIP.map((n, k) => (n === "0"
+                ? <span key={k} className="zero">0<span className="zero-slash" /></span>
+                : <span key={k}>{n}</span>))}
             </span>
           </span>
         ))}
@@ -189,7 +203,7 @@ function PhotoCircle() {
 // grows to the left because the button is pinned on its right edge.
 const TOGGLE_STEP_MS = 230;
 
-function ThemeToggle({ theme, onToggle }) {
+function ThemeToggle({ theme, onToggle, label }) {
   const [phase, setPhase] = useState("idle"); // idle -> open -> slide -> shut -> idle
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -220,7 +234,7 @@ function ThemeToggle({ theme, onToggle }) {
       type="button"
       className={`theme-toggle is-${phase}${turning ? " is-turned" : ""}`}
       onClick={onClick}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={label}
       style={{ "--step": `${TOGGLE_STEP_MS}ms` }}
     >
       <span className="toggle-row" aria-hidden="true">
@@ -264,18 +278,34 @@ function LocalTime() {
 }
 
 // ---- Capture sound ---------------------------------------------------------
-// A wooden "clack" for the Chess.com button, made with Web Audio (no sound
-// file, nothing for the CSP to allow): a short filtered noise burst for the
-// click of the pieces plus a falling low knock, twice in quick succession.
-// Browsers only allow sound after the visitor has clicked, tapped or typed
-// somewhere on the page, so until then hovering is silent.
+// The Chess.com capture sound (public/sounds/capture.mp3), played with Web
+// Audio when the Chess.com button is hovered. The file is self-hosted, so the
+// CSP needs nothing new (connect-src 'self' covers the fetch). It is decoded
+// once, the first time the audio is unlocked. Browsers only allow sound after
+// the visitor has clicked, tapped or typed somewhere on the page, so until
+// then hovering is silent. If the file can't be loaded, a synthesized wooden
+// "clack" (captureSound below) plays instead.
+const CAPTURE_URL = "/sounds/capture.mp3";
 let audioCtx = null;
+let captureBuffer = null; // decoded file, or null until it is ready
+let captureLoad = null; // the pending fetch/decode, so it only happens once
+
+function loadCapture() {
+  if (captureLoad || !audioCtx) return captureLoad;
+  captureLoad = fetch(CAPTURE_URL)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    .then((data) => audioCtx.decodeAudioData(data))
+    .then((buf) => (captureBuffer = buf))
+    .catch(() => null);
+  return captureLoad;
+}
 
 function unlockAudio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   if (!audioCtx) audioCtx = new Ctx();
   if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  loadCapture();
 }
 
 if (typeof window !== "undefined") {
@@ -286,7 +316,14 @@ if (typeof window !== "undefined") {
   ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, once, true));
 }
 
-// Schedules the capture sound on any audio context (also used to test it offline).
+function playCaptureFile(ctx) {
+  const src = ctx.createBufferSource();
+  src.buffer = captureBuffer;
+  src.connect(ctx.destination);
+  src.start();
+}
+
+// Fallback: schedules a synthesized capture sound on any audio context.
 function captureSound(ctx, at = ctx.currentTime) {
   const out = ctx.createGain();
   out.gain.value = 0.32;
@@ -328,8 +365,11 @@ function captureSound(ctx, at = ctx.currentTime) {
 function playCapture(fromTap = false) {
   if (fromTap) unlockAudio();
   if (!audioCtx) return;
-  if (audioCtx.state === "running") return captureSound(audioCtx);
-  if (fromTap) audioCtx.resume().then(() => captureSound(audioCtx)).catch(() => {});
+  const play = () => (captureBuffer ? playCaptureFile(audioCtx) : captureSound(audioCtx));
+  // the file is still loading: wait for it (a few ms) rather than play the fallback
+  const ready = () => (captureBuffer ? Promise.resolve() : loadCapture() || Promise.resolve());
+  if (audioCtx.state === "running") return void ready().then(play);
+  if (fromTap) audioCtx.resume().then(ready).then(play).catch(() => {});
   // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
 }
 
@@ -402,11 +442,77 @@ function ChessButton() {
   );
 }
 
+// ---- Page styles -----------------------------------------------------------
+// Extra looks for the whole page, each with its own button on the card's back.
+// The content and layout stay the same; only the CSS changes. Clicking the
+// button again goes back to the normal look, and the choice is remembered
+// (localStorage "style", applied before paint by public/theme-init.js).
+// Both looks keep the light/dark button working; modes says what it switches
+// between, for screen readers.
+// TO ADD ONE: add an entry here, its id to STYLES in theme-init.js, and a
+// stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
+const PAGE_STYLES = [
+  { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
+  { id: "blueprint", label: "Blueprint", Icon: DraftingCompass, modes: { dark: "blue paper", light: "white paper" } },
+];
+const DEFAULT_MODES = { dark: "dark mode", light: "light mode" };
+
+function StyleButton({ label, Icon, on, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="icon-link style-btn"
+      aria-pressed={on}
+      aria-label={`${label} theme`}
+      onClick={onToggle}
+      // Quick repeat clicks or taps here shouldn't count as the double tap that flips the card.
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+    >
+      <Icon size={20} />
+      <span className="style-btn-label" aria-hidden="true">{label}</span>
+    </button>
+  );
+}
+
+// Neobrutalism only: a smiley starburst stuck on the photo's corner.
+const BURST = "M38.0 4.0L44.7 12.9L55.0 8.6L56.4 19.6L67.4 21.0L63.1 31.3L72.0 38.0L63.1 44.7L67.4 55.0L56.4 56.4L55.0 67.4L44.7 63.1L38.0 72.0L31.3 63.1L21.0 67.4L19.6 56.4L8.6 55.0L12.9 44.7L4.0 38.0L12.9 31.3L8.6 21.0L19.6 19.6L21.0 8.6L31.3 12.9z";
+
+function NeoSticker() {
+  return (
+    <svg className="neo-sticker" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+      <path d={BURST} transform="translate(4 4)" />
+      <path className="neo-sticker-face" d={BURST} />
+      <path d="M31 31.5h4v7h-4zM45 31.5h4v7h-4z" />
+      <path className="neo-sticker-smile" d="M30 44.5c4.5 6.5 15.5 6.5 20 0" />
+    </svg>
+  );
+}
+
+// Blueprint only: dimension lines under and beside the identity card, showing
+// its real size on this screen in px.
+function Dimensions({ of }) {
+  const [size, setSize] = useState(null);
+  useEffect(() => {
+    const el = of.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => setSize([el.offsetWidth, el.offsetHeight]));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [of]);
+  if (!size) return null;
+  return size.map((px, i) => (
+    <span className={`bp-dim ${i ? "is-height" : "is-width"}`} key={i} aria-hidden="true">
+      <span className="bp-dim-value">{num(String(px))}</span>
+    </span>
+  ));
+}
+
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time and the Chess.com button. Double-click
+// the local time, the page style buttons and the Chess.com button. Double-click
 // it (or double-tap on a phone), or use the "Flip card" button that shows when
 // tabbing with the keyboard.
-function Hero({ theme, onToggleTheme }) {
+function Hero({ theme, onToggleTheme, pageStyle, onToggleStyle }) {
   const [flipped, setFlipped] = useState(false);
   // On every load the card wiggles once and pulses in the theme colour (after
   // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
@@ -417,6 +523,7 @@ function Hero({ theme, onToggleTheme }) {
   // for a moment. Never again once the card has been flipped.
   const [hinting, setHinting] = useState(true);
   const cardRef = useRef(null);
+  const modes = PAGE_STYLES.find((s) => s.id === pageStyle)?.modes ?? DEFAULT_MODES;
 
   // The project cards are as tall as this card: share its height as --id-card-h.
   useEffect(() => {
@@ -457,10 +564,13 @@ function Hero({ theme, onToggleTheme }) {
 
   return (
     <section className="hero" id="hero">
-      <PhotoCircle />
+      <div className="photo-wrap">
+        <PhotoCircle />
+        {pageStyle === "neo" && <NeoSticker />}
+      </div>
       <div className="hero-info">
         {/* Above the card's top-right corner; the page's top-right corner on phones. */}
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} label={`Switch to ${modes[theme === "dark" ? "light" : "dark"]}`} />
         <div
           ref={cardRef}
           className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
@@ -490,10 +600,16 @@ function Hero({ theme, onToggleTheme }) {
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
             <div className="id-back-side">
               <LocalTime />
-              <ChessButton />
+              <div className="id-back-actions">
+                {PAGE_STYLES.map((s) => (
+                  <StyleButton key={s.id} label={s.label} Icon={s.Icon} on={pageStyle === s.id} onToggle={() => onToggleStyle(s.id)} />
+                ))}
+                <ChessButton />
+              </div>
             </div>
           </div>
         </div>
+        {pageStyle === "blueprint" && <Dimensions of={cardRef} />}
         <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
           Flip card
         </button>
@@ -1268,6 +1384,11 @@ function Bubble() {
 export default function PersonalWebsite() {
   // Starts from the theme theme-init.js already applied (the saved one, or dark).
   const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  // The page style on top of it: "default" or one of PAGE_STYLES.
+  const [pageStyle, setPageStyle] = useState(() => {
+    const saved = document.documentElement.getAttribute("data-style");
+    return PAGE_STYLES.some((s) => s.id === saved) ? saved : "default";
+  });
   const contentRef = useRef(null);
   useRubberBand(contentRef);
   useMagnetic();
@@ -1281,12 +1402,26 @@ export default function PersonalWebsite() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-style", pageStyle);
+    try {
+      localStorage.setItem("style", pageStyle);
+    } catch {
+      // Storage blocked: the style just won't be remembered.
+    }
+  }, [pageStyle]);
+
   return (
     <div className="site">
       <Bubble />
       {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
-        <Hero theme={theme} onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
+        <Hero
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          pageStyle={pageStyle}
+          onToggleStyle={(id) => setPageStyle((s) => (s === id ? "default" : id))}
+        />
         <Work />
         <Projects />
         <Contact />

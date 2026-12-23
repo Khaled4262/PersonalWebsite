@@ -30,17 +30,17 @@
 }
 
 :root[data-theme="light"] {
-  /* Light, dimmed 25%: the cool cloud white (no warm tint) and the panels are
-     a quarter darker than pure white so the page doesn't glare. Text colours
-     are deepened to stay readable on it: the main pink is a deep raspberry
-     (4.5:1 on the page), and the bright pink stays for glows and dots. */
-  --bg: #b9bcc2;
-  --bg-raised: #c5c8ce;
+  /* Light, dimmed about 12%: the cool cloud white (no warm tint) with panels
+     a step brighter than the page, so it is bright without glaring. Text
+     colours are deepened to stay readable on it: the main pink is a deep
+     raspberry (5:1 on the page), and the bright pink stays for glows and dots. */
+  --bg: #d8dbe0;
+  --bg-raised: #e6e8ec;
   --ink: #16161d;
-  --ink-dim: #40424a;
-  --line: #a9adb4;
-  --line-bright: #9aa0a9;
-  --accent: #98004f;
+  --ink-dim: #4a4c55;
+  --line: #c6cad1;
+  --line-bright: #b4b9c2;
+  --accent: #b0005b;
   --accent-dim: #d6006f;
   --on-accent: #ffffff;
   --highlight: #ff2d87;
@@ -154,6 +154,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   justify-content: center;
   gap: 28px;
 }
+.photo-wrap { flex: none; position: relative; }
 .photo-circle {
   width: 148px;
   height: 148px;
@@ -195,7 +196,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 26px;
+  padding: 20px var(--face-x, 26px);
   border-radius: 20px;
   background: var(--bg-raised);
   box-shadow: 0 4px 14px rgba(var(--glow), 0.14), inset 0 0 0 1px var(--line-bright);
@@ -214,6 +215,26 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   color: var(--accent);
 }
 .id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.id-back-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Page style button (see PAGE_STYLES in the JSX): a round button that grows
+   into a pill with the style's name on hover or keyboard focus. Filled while
+   its style is on. No label at the widths where the row has no room for it. */
+.site .style-btn { min-width: 44px; min-height: 44px; height: 44px; padding: 0 12px; gap: 0; border: none; font: inherit; cursor: pointer; }
+.style-btn-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  font-size: 14px;
+  font-weight: 700;
+  transition: max-width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.2s ease, margin 0.3s ease;
+}
+@media (min-width: 760px), (min-width: 560px) and (max-width: 700px) {
+  .style-btn:focus-visible .style-btn-label { max-width: 9em; opacity: 1; margin: 0 3px 0 8px; }
+}
+@media (min-width: 760px) and (hover: hover), (min-width: 560px) and (max-width: 700px) and (hover: hover) {
+  .style-btn:hover .style-btn-label { max-width: 9em; opacity: 1; margin: 0 3px 0 8px; }
+}
 /* Chess.com: a round pawn button that grows into a pill with the live rating
    on hover or keyboard focus; on touch screens after a tap on the pawn. */
 .site .chess-link { min-width: 44px; min-height: 44px; height: 44px; padding: 0 11px; gap: 0; }
@@ -236,6 +257,21 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .chess-link.is-revealed .chess-rating { max-width: 8em; opacity: 1; margin: 0 3px 0 8px; }
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-bright); }
+/* Phones: a slightly smaller QR code, so the three buttons fit in one row beside it. */
+@media (max-width: 400px) {
+  .id-back { gap: 16px; }
+  .id-back-actions { gap: 6px; }
+  .id-qr { width: 120px; height: 120px; }
+}
+/* While a tap shows the chess rating, its pill takes the whole row for those
+   6 seconds, so the card doesn't grow and push the page down. */
+@media (max-width: 559px) {
+  .id-back-actions:has(.chess-link.is-revealed) .style-btn { display: none; }
+}
+@media (max-width: 370px) {
+  .id-back { --face-x: 18px; }
+  .id-qr { width: 108px; height: 108px; }
+}
 /* Flip hint: one quick half-turn wiggle on every load, starting once the
    signature has finished drawing (about 3.3s). */
 .id-card.is-nudging { animation: id-nudge 0.7s ease-in-out 3.6s 1; }
@@ -271,6 +307,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .style-btn-label, .chess-rating { transition: none; }
   .id-card { transition: none; }
   .id-card.is-nudging { animation: none; }
 }
@@ -719,6 +756,9 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   margin: 0 auto;
 }
 .signature-ink { fill: currentColor; }
+/* Before each replay (every 45s) the ink fades out, then it is signed again. */
+.signature-ink { transition: opacity 0.4s ease; }
+.signature-ink.is-fading { opacity: 0; }
 .signature mask path {
   fill: none;
   stroke: #fff;
@@ -764,18 +804,29 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 .odo-strip > span { height: 1.25em; }
 /* Every zero on the page gets a slash through it (none of the fonts has a
-   slashed-zero feature, so it is drawn on top). */
-.odo-strip > .zero { position: relative; }
-.odo-strip > .zero::after {
+   slashed-zero feature, so it is drawn on top). The slash is measured from
+   the glyph itself so it stays inside the zero in every font: .zero-slash is
+   a zero-width box right after the 0, sitting on the baseline and as tall as
+   the digits (1cap); its line is centred half a zero-width (0.5ch) back and
+   is short enough that both ends stay inside the zero's outline. */
+.zero-slash {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0.7em;
+  height: 1cap;
+  vertical-align: baseline;
+}
+.zero-slash::after {
   content: "";
   position: absolute;
-  left: 50%;
+  left: -0.5ch;
   top: 50%;
-  width: max(1px, 0.085em);
-  height: 0.78em;
+  width: max(1px, 0.08em);
+  height: 82%;
   border-radius: 1px;
   background: currentColor;
-  transform: translate(-50%, -50%) rotate(38deg);
+  transform: translate(-50%, -50%) rotate(32deg);
 }
 .odometer.is-rolled .odo-strip { transform: translateY(calc((10 + var(--d)) * -1.25em)); }
 @media (prefers-reduced-motion: reduce) {
