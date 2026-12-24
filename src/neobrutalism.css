@@ -111,7 +111,6 @@
 :root[data-style="neo"] .id-front { background: var(--nb-a); }
 :root[data-style="neo"] .id-back { background: var(--nb-b); }
 :root[data-style="neo"] .id-face { padding: 17px calc(var(--face-x, 26px) - 3px); }
-:root[data-style="neo"] .flip-hint { background: var(--nb-lead); color: #000; font-weight: 900; border-radius: 5px; }
 :root[data-style="neo"] .hero-tagline { font-weight: 600; }
 :root[data-style="neo"] .fact-row { font-weight: 700; }
 :root[data-style="neo"] .fact-row > span,
@@ -165,23 +164,16 @@
 
 /* ---- Buttons ---- */
 :root[data-style="neo"] .site .icon-link { color: #000; background: #fff; }
-/* A flat colour for each contact button. */
-:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n + 2) { background: var(--nb-a); }
-:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n) { background: var(--nb-c); }
-:root[data-style="neo"] .site .contact-actions .icon-link:nth-child(3n + 4) { background: var(--nb-b); }
-:root[data-style="neo"] .site .contact-actions .resume-link { background: var(--nb-lead); font-weight: 700; }
+/* A flat colour for each link button. */
+:root[data-style="neo"] .site .link-row .icon-link:nth-child(3n + 2) { background: var(--nb-a); }
+:root[data-style="neo"] .site .link-row .icon-link:nth-child(3n) { background: var(--nb-c); }
+:root[data-style="neo"] .site .link-row .icon-link:nth-child(3n + 4) { background: var(--nb-b); }
+:root[data-style="neo"] .site .link-row .resume-link { background: var(--nb-lead); font-weight: 700; }
 :root[data-style="neo"] .site .project-link { background: var(--nb-a); }
 :root[data-style="neo"] .site .chess-link { background: var(--nb-c); }
-:root[data-style="neo"] .site .style-btn[aria-pressed="true"] { background: var(--nb-lead); }
-:root[data-style="neo"] .site .style-btn { padding: 0 9px; }
-:root[data-style="neo"] .site .chess-link { padding: 0 8px; }
-:root[data-style="neo"] .chess-rating-label { opacity: 1; }
+:root[data-style="neo"] .site .style-btn { background: var(--nb-lead); }
 :root[data-style="neo"] .icon-swap-b { color: #000; }
-:root[data-style="neo"] .contact-actions { gap: 14px; }
-
-/* Holding Resume fills it with a second flat colour. */
-:root[data-style="neo"] .hold-btn .hold-fill,
-:root[data-style="neo"] .hold-btn.is-done .hold-fill { background: var(--nb-a); opacity: 1; }
+:root[data-style="neo"] .link-row { gap: 14px; }
 
 /* The theme button: the row inside is lined up with the outer edge, and the knob is a colour block. */
 :root[data-style="neo"] .toggle-row { top: -3px; right: -3px; }
@@ -191,7 +183,7 @@
 :root[data-style="neo"] .flip-btn { background: #fff; color: #000; font-weight: 700; }
 
 /* ---- Press: hovering starts the move, pressing pushes the block all the way
-   into its shadow. The style button stays pressed in while the style is on. ---- */
+   into its shadow. ---- */
 :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn) {
   transform: none;
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, width var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1),
@@ -203,9 +195,7 @@
     box-shadow: 2px 2px 0 #000;
   }
 }
-:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
-:root[data-style="neo"] .site .hold-btn.is-holding,
-:root[data-style="neo"] .site .style-btn[aria-pressed="true"] {
+:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active {
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 #000;
 }
@@ -227,22 +217,20 @@
 /* ---- Reduced motion: nothing moves or eases. A press shows as the outer
    shadow flipping to the inside instead. ---- */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn, .hold-btn.is-holding, .style-btn[aria-pressed="true"]),
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn),
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):is(:hover, :active) {
     transform: none;
     transition: none;
   }
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
-  :root[data-style="neo"] .site .hold-btn.is-holding,
-  :root[data-style="neo"] .site .style-btn[aria-pressed="true"] { box-shadow: inset 4px 4px 0 #000; }
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active { box-shadow: inset 4px 4px 0 #000; }
   :root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active { translate: none; }
 }
 
 /* The icon buttons are one size, as tall as Resume. */
 @media (min-width: 481px) {
   :root[data-style="neo"] .id-back-actions { gap: 14px; }
-  :root[data-style="neo"] .site .contact-actions .icon-link:not(.resume-link) { width: 52px; height: 52px; padding: 0; }
+  :root[data-style="neo"] .site .link-row .icon-link:not(.resume-link) { width: 52px; height: 52px; padding: 0; }
 }
 
 /* ---- Phones ---- */
@@ -254,15 +242,9 @@
   :root[data-style="neo"] .hero { gap: 26px; }
 }
 @media (max-width: 480px) {
-  :root[data-style="neo"] .contact-actions { gap: 8px; --btn: min(44px, calc((100vw - 2 * clamp(16px, 5vw, 40px) - 5 * 8px - 4px) / 6)); }
+  :root[data-style="neo"] .link-row { gap: 10px; }
+  :root[data-style="neo"] .site .hero-links .resume-link { padding: 0 13px; }
   :root[data-style="neo"] .id-back-actions { gap: 8px; }
   :root[data-style="neo"] .id-time { padding: 4px 8px 6px; }
   :root[data-style="neo"] .id-time-value { font-size: 18px; }
-  :root[data-style="neo"] .hold-btn .hold-fill { border-radius: 0; }
-  :root[data-style="neo"] .hold-btn:is(.is-hint, .is-done) .hold-label {
-    border: var(--nb-line);
-    border-radius: var(--nb-r);
-    background: var(--nb-a);
-    color: #000;
-  }
 }

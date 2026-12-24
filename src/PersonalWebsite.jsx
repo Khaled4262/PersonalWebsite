@@ -1,7 +1,7 @@
 /**
  * Personal website — Khaled Al Tamimi
  * ----------------------------------------------------------------
- * Single-page React component. Sections: Hero / Work / Projects / Contact.
+ * Single-page React component. Sections: Hero / Work / Projects / SiteLinks.
  *
  * TO EDIT CONTENT:
  *   - WORK      -> object below, current and previous jobs
@@ -13,14 +13,14 @@
  *   - Photo: drop a file at /public/profile.jpg (circle crop is automatic).
  *     If the image fails to load, it falls back to your initials.
  *   - Resume: drop a file at /public/resume.pdf — the "Resume" button
- *     downloads it directly.
+ *     opens it in a new tab.
  *
  * Colors, type, and spacing are all defined as CSS variables at the top
  * of PersonalWebsite.css — change a variable once, it updates everywhere.
  */
 
 import { useState, useEffect, useRef } from "react";
-import { Download, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
+import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
@@ -64,6 +64,17 @@ function NeoSquare({ size = 20 }) {
     <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
       <path fillRule="evenodd" d="M2 2h16v16H2zM5 5v10h10V5z" />
       <path d="M19.5 6.5H22V22H6.5v-2.5h13z" />
+    </svg>
+  );
+}
+
+// Two arrows chasing each other, for the card's flip buttons.
+function FlipIcon({ size = 20 }) {
+  const arrow = "M8.8 31.3A26.6 26.6 0 0 1 35.4 4.8C45.5 4.8 54 9.5 60 17.9M60 7.2v10.7H49.2";
+  return (
+    <svg viewBox="4 0 66 66" fill="none" stroke="currentColor" strokeWidth="7.6" strokeLinecap="round" strokeLinejoin="round" width={size} height={size} aria-hidden="true">
+      <path d={arrow} />
+      <path d={arrow} transform="rotate(180 37 32.85)" />
     </svg>
   );
 }
@@ -372,19 +383,14 @@ function playCapture(fromTap = false) {
   // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
 }
 
-// The Chess.com button: a round pawn that grows into a pill with the live
-// rapid rating on hover or keyboard focus. On touch screens the first tap
-// shows the rating (for 6s) and a second tap opens Chess.com.
+// The Chess.com button: a pawn and the live rapid rating (or just "Chess.com"
+// if the rating can't be loaded).
 // The rating is fetched fresh (no browser cache) when the page loads and
 // again each time the button is hovered or focused, at most every 10s.
-// If it can't be loaded the button stays a plain link.
 const RATING_REFRESH_MS = 10000;
 
 function ChessButton() {
   const [rating, setRating] = useState(null);
-  const [revealed, setRevealed] = useState(false); // phones: shown after a tap on the pawn
-  const hideTimer = useRef(0);
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
   const lastFetch = useRef(0);
   const ctrl = useRef(null);
 
@@ -410,7 +416,7 @@ function ChessButton() {
 
   return (
     <a
-      className={`icon-link chess-link${rating ? " has-rating" : ""}${revealed ? " is-revealed" : ""}`}
+      className="icon-link back-btn chess-link"
       href={CHESS_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -420,56 +426,44 @@ function ChessButton() {
         if (e.pointerType === "mouse") playCapture();
       }}
       onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
-      onClick={(e) => {
-        // Phones: the first tap on the pawn shows the rating; the next one opens Chess.com.
-        if (!rating || revealed || !window.matchMedia("(hover: none)").matches) return;
-        e.preventDefault();
-        refresh();
-        setRevealed(true);
-        clearTimeout(hideTimer.current);
-        hideTimer.current = setTimeout(() => setRevealed(false), 6000);
-      }}
       onFocus={refresh}
     >
-      <ChessPawn size={22} />
-      {rating && (
-        <span className="chess-rating" aria-hidden="true">
-          <span className="chess-rating-label">Rapid</span> {num(String(rating))}
-        </span>
-      )}
+      <ChessPawn size={20} />
+      <span aria-hidden="true">{rating ? num(`Rapid ${rating}`) : "Chess.com"}</span>
     </a>
   );
 }
 
 // ---- Page styles -----------------------------------------------------------
-// Two looks for the whole page, each with its own button on the card's back.
+// Two looks for the whole page; one button on the card's back switches between them.
 // The content and layout stay the same; only the CSS changes. A first-time
 // visitor gets one of them at random, 50/50 (see public/theme-init.js, which
 // also applies it before paint). The look is remembered (localStorage
-// "style"), so a refresh keeps it, and the buttons change it.
+// "style"), so a refresh keeps it, and the button changes it.
 // Both looks keep the light/dark button; modes says what it switches between,
 // for screen readers.
-// TO ADD ONE: add an entry here, its id to STYLES in theme-init.js, and a
+// TO ADD ONE: add an entry here (the button steps through them in order), its id to STYLES in theme-init.js, and a
 // stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
 const PAGE_STYLES = [
   { id: "original", label: "Original", Icon: Grip, modes: { dark: "dark mode", light: "light mode" } },
   { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
 ];
 
-function StyleButton({ label, Icon, on, onPick }) {
+// Shows the look it switches to.
+function StyleButton({ pageStyle, onPick }) {
+  const next = PAGE_STYLES[(PAGE_STYLES.findIndex((s) => s.id === pageStyle) + 1) % PAGE_STYLES.length];
   return (
     <button
       type="button"
-      className="icon-link style-btn"
-      aria-pressed={on}
-      aria-label={`${label} theme`}
-      onClick={onPick}
+      className="icon-link back-btn style-btn"
+      aria-label={`Switch to the ${next.label} theme`}
+      onClick={() => onPick(next.id)}
       // Quick repeat clicks or taps here shouldn't count as the double tap that flips the card.
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
     >
-      <Icon size={20} />
-      <span className="style-btn-label" aria-hidden="true">{label}</span>
+      <next.Icon size={18} />
+      <span aria-hidden="true">{next.label}</span>
     </button>
   );
 }
@@ -488,20 +482,61 @@ function NeoSticker() {
   );
 }
 
+// The small flip icon in the card's corner. Each face has its own, so the icon
+// turns with the card.
+function FlipButton({ ref, onFlip }) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="flip-btn"
+      aria-label="Flip card"
+      title="Flip card"
+      onClick={onFlip}
+      // Clicks and taps here shouldn't also count toward the card's double tap.
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+    >
+      <FlipIcon size={18} />
+    </button>
+  );
+}
+
+// The links people come for: resume, GitHub, LinkedIn and email.
+function HeroLinks() {
+  return (
+    <div className="link-row hero-links">
+      <a className="icon-link resume-link" href={RESUME_URL} target="_blank" rel="noopener noreferrer" data-magnetic="0.2">
+        <FileText size={18} aria-hidden="true" />
+        Resume
+        <span className="visually-hidden"> (PDF, opens in a new tab)</span>
+      </a>
+      <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-magnetic="0.35">
+        <Github size={22} />
+      </a>
+      <a className="icon-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" data-magnetic="0.35">
+        <Linkedin size={21} />
+      </a>
+      <CopyEmailButton />
+    </div>
+  );
+}
+
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time, the page style buttons and the Chess.com button. Double-click
-// it (or double-tap on a phone), or use the "Flip card" button that shows when
-// tabbing with the keyboard.
+// the local time, the page style button and the Chess.com button. Click the
+// flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
+const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
+
 function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   const [flipped, setFlipped] = useState(false);
-  // On every load the card wiggles once and pulses in the theme colour (after
-  // the signature has drawn) to hint that it can be flipped. Stops early if the card is flipped first.
+  // On every load the card wiggles once (after the signature has drawn) to hint
+  // that it can be flipped. Stops early if the card is flipped first.
   const [nudging, setNudging] = useState(true);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
-  const lastTouchFlip = useRef(0);
-  // With the wiggle the whole card fills with the main colour and says "Double tap me!" (on every device)
-  // for a moment. Never again once the card has been flipped.
-  const [hinting, setHinting] = useState(true);
+  const lastFlip = useRef(-FLIP_GAP_MS);
+  const frontFlipRef = useRef(null);
+  const backFlipRef = useRef(null);
+  const moveFocus = useRef(false);
   const cardRef = useRef(null);
   const { modes } = PAGE_STYLES.find((s) => s.id === pageStyle);
 
@@ -519,11 +554,20 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   }, []);
 
   const flip = () => {
+    const now = performance.now();
+    if (now - lastFlip.current < FLIP_GAP_MS) return;
+    lastFlip.current = now;
     window.getSelection()?.removeAllRanges(); // a double-click would select a word
+    moveFocus.current = [frontFlipRef.current, backFlipRef.current].includes(document.activeElement);
     setNudging(false);
-    setHinting(false);
     setFlipped((f) => !f);
   };
+  // The hidden face can't hold focus, so it moves to the icon on the face now showing.
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (flipped ? backFlipRef : frontFlipRef).current?.focus({ preventScroll: true });
+  }, [flipped]);
   // Phones don't reliably send dblclick, so double-taps are detected here.
   const onPointerUp = (e) => {
     if (e.pointerType !== "touch") return;
@@ -531,17 +575,11 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
     const near = Math.abs(e.clientX - prev.x) < 30 && Math.abs(e.clientY - prev.y) < 30;
     if (e.timeStamp - prev.t < 320 && near) {
       lastTap.current = { t: 0, x: 0, y: 0 };
-      lastTouchFlip.current = e.timeStamp;
       flip();
     } else {
       lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
     }
   };
-  const onDoubleClick = (e) => {
-    if (e.timeStamp - lastTouchFlip.current < 600) return; // already flipped by the double-tap
-    flip();
-  };
-
   return (
     <section className="hero" id="hero">
       <div className="photo-wrap">
@@ -554,16 +592,11 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
         <div
           ref={cardRef}
           className={`id-card${flipped ? " is-flipped" : ""}${nudging ? " is-nudging" : ""}`}
-          onDoubleClick={onDoubleClick}
+          onDoubleClick={flip}
           onPointerUp={onPointerUp}
           onAnimationEnd={(e) => e.target === e.currentTarget && setNudging(false)}
         >
           <div className="id-face id-front" inert={flipped}>
-            {hinting && (
-              <span className="flip-hint" aria-hidden="true" onAnimationEnd={() => setHinting(false)}>
-                Double tap me!
-              </span>
-            )}
             <div className="hero-eyebrow"></div>
             <h1>
               <span className="visually-hidden">Khaled Al Tamimi</span>
@@ -575,23 +608,21 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
             <div className="fact-row">
               <span>{num("BCS '28, UNB")}</span>
             </div>
+            <FlipButton ref={frontFlipRef} onFlip={flip} />
           </div>
           <div className="id-face id-back" inert={!flipped}>
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
             <div className="id-back-side">
               <LocalTime />
               <div className="id-back-actions">
-                {PAGE_STYLES.map((s) => (
-                  <StyleButton key={s.id} label={s.label} Icon={s.Icon} on={pageStyle === s.id} onPick={() => onPickStyle(s.id)} />
-                ))}
+                <StyleButton pageStyle={pageStyle} onPick={onPickStyle} />
                 <ChessButton />
               </div>
             </div>
+            <FlipButton ref={backFlipRef} onFlip={flip} />
           </div>
         </div>
-        <button type="button" className="flip-btn" aria-pressed={flipped} onClick={flip}>
-          Flip card
-        </button>
+        <HeroLinks />
       </div>
     </section>
   );
@@ -914,86 +945,6 @@ function Projects() {
   );
 }
 
-// Hold-to-download: press and hold (mouse, touch, or Enter/Space) and the
-// button fills up; when it's full the download starts. Letting go early
-// cancels it. A quick click just shows "Hold to download".
-const HOLD_MS = 800;
-
-function HoldToDownload({ href, children }) {
-  const ref = useRef(null);
-  const timer = useRef(0);
-  const allowClick = useRef(false);
-  const [state, setState] = useState("idle"); // "idle" | "holding" | "hint" | "done"
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const start = () => {
-    if (state === "holding" || state === "done") return;
-    setState("holding");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      allowClick.current = true;
-      ref.current?.click(); // the real download, via the link's own href/download
-      setState("done");
-      timer.current = setTimeout(() => setState("idle"), 1600);
-    }, HOLD_MS);
-  };
-
-  const cancel = (showHint) => {
-    if (state !== "holding") return;
-    clearTimeout(timer.current);
-    setState(showHint ? "hint" : "idle");
-    if (showHint) timer.current = setTimeout(() => setState("idle"), 1400);
-  };
-
-  const isHoldKey = (e) => e.key === "Enter" || e.key === " ";
-
-  return (
-    <a
-      ref={ref}
-      className={`icon-link resume-link hold-btn is-${state}`}
-      data-magnetic="0.2"
-      href={href}
-      download
-      aria-describedby="resume-hold-hint"
-      style={{ "--hold-ms": `${HOLD_MS}ms` }}
-      onClick={(e) => {
-        // Only the click we fire ourselves (after a full hold) goes through.
-        if (allowClick.current) {
-          allowClick.current = false;
-          return;
-        }
-        e.preventDefault();
-      }}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        start();
-      }}
-      onPointerUp={() => cancel(true)}
-      onPointerLeave={() => cancel(false)}
-      onPointerCancel={() => cancel(false)}
-      onContextMenu={(e) => e.preventDefault()} // long-press menu on phones
-      onKeyDown={(e) => {
-        if (!isHoldKey(e)) return;
-        e.preventDefault(); // stop Enter's instant click and Space's page scroll
-        if (!e.repeat) start();
-      }}
-      onKeyUp={(e) => {
-        if (isHoldKey(e)) cancel(true);
-      }}
-      onBlur={() => cancel(false)}
-    >
-      <span className="hold-fill" aria-hidden="true" />
-      {state === "done" ? <Check size={18} /> : <Download size={18} />}
-      <span className="hold-label">{state === "hint" ? "Hold to download" : state === "done" ? "Downloading" : children}</span>
-      <span id="resume-hold-hint" className="visually-hidden">
-        Press and hold to download
-      </span>
-    </a>
-  );
-}
-
-// Everything in one row: the main action (Resume), then LinkedIn, GitHub and email.
 // Copies the email address instead of opening a mail app. The Gmail icon
 // morphs into a checkmark (in the theme's highlight colour) for 1.5s, and
 // screen readers hear "Email copied". If copying is blocked, it falls back to
@@ -1058,22 +1009,15 @@ function CopyEmailButton() {
   );
 }
 
-function Contact() {
+// About the site itself: its code, and a plain-text version for AI agents and
+// bots (public/llms.txt).
+function SiteLinks() {
   return (
-    <section id="contact" aria-label="Contact">
-      <div className="contact-actions">
-        <HoldToDownload href={RESUME_URL}>Resume</HoldToDownload>
-        <a className="icon-link" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-magnetic="0.35">
-          <Linkedin size={21} />
-        </a>
-        <a className="icon-link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-magnetic="0.35">
-          <Github size={22} />
-        </a>
-        <CopyEmailButton />
+    <section id="site-links" aria-label="About this site">
+      <div className="link-row">
         <a className="icon-link" href={SITE_SOURCE_URL} target="_blank" rel="noopener noreferrer" aria-label="This website's source code on GitHub" title="This website's code" data-magnetic="0.35">
           <CodeXml size={22} strokeWidth={2.4} />
         </a>
-        {/* For AI agents and bots: a plain-text version of the site (public/llms.txt). */}
         <a className="icon-link" href="/llms.txt" target="_blank" rel="noopener" aria-label="Plain-text version for AI and bots (llms.txt)" title="Not a human? Read llms.txt" data-magnetic="0.35">
           <Bot size={22} strokeWidth={2.2} />
         </a>
@@ -1403,7 +1347,7 @@ export default function PersonalWebsite() {
         />
         <Work />
         <Projects />
-        <Contact />
+        <SiteLinks />
       </main>
     </div>
   );
