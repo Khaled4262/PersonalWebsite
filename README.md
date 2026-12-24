@@ -9,7 +9,7 @@ My portfolio: who I am, where I've worked, and what I've built. One page, made w
 ## Design decisions
 
 - **The important links come first.** Resume, GitHub, LinkedIn and email sit right under the identity card, so nobody has to scroll to reach me. The resume is a plain link that opens in a new tab.
-- **The hero is an identity card that flips.** The front has my name and what I do. The back has a QR code, my local time, the theme buttons and my live Chess.com rating. A small icon in the corner flips it, and so does a double-click or double-tap.
+- **The hero is an identity card that flips.** The front has my name and what I do. The back has a QR code, my local time, a button that switches the page's look, and my live Chess.com rating. A small icon in the corner flips it, and so does a double-click or double-tap.
 - **My name is signed, not typed.** The signature is an SVG revealed stroke by stroke in writing order, and it is signed again every 45 seconds. Screen readers get the name as a normal heading.
 - **Two looks, picked at random.** First-time visitors get either the original design or a Neobrutalism one, 50/50. A small script chooses before the first paint, so there is no flash, and the browser remembers the choice.
 - **Locked down by default.** A strict Content-Security-Policy blocks inline scripts and styles, and the only outside connections allowed are Google Fonts and the Chess.com API.

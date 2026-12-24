@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip, Rotate3d } from "lucide-react";
+import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
@@ -64,6 +64,17 @@ function NeoSquare({ size = 20 }) {
     <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
       <path fillRule="evenodd" d="M2 2h16v16H2zM5 5v10h10V5z" />
       <path d="M19.5 6.5H22V22H6.5v-2.5h13z" />
+    </svg>
+  );
+}
+
+// Two arrows chasing each other, for the card's flip buttons.
+function FlipIcon({ size = 20 }) {
+  const arrow = "M8.8 31.3A26.6 26.6 0 0 1 35.4 4.8C45.5 4.8 54 9.5 60 17.9M60 7.2v10.7H49.2";
+  return (
+    <svg viewBox="4 0 66 66" fill="none" stroke="currentColor" strokeWidth="7.6" strokeLinecap="round" strokeLinejoin="round" width={size} height={size} aria-hidden="true">
+      <path d={arrow} />
+      <path d={arrow} transform="rotate(180 37 32.85)" />
     </svg>
   );
 }
@@ -372,19 +383,14 @@ function playCapture(fromTap = false) {
   // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
 }
 
-// The Chess.com button: a round pawn that grows into a pill with the live
-// rapid rating on hover or keyboard focus. On touch screens the first tap
-// shows the rating (for 6s) and a second tap opens Chess.com.
+// The Chess.com button: a pawn and the live rapid rating (or just "Chess.com"
+// if the rating can't be loaded).
 // The rating is fetched fresh (no browser cache) when the page loads and
 // again each time the button is hovered or focused, at most every 10s.
-// If it can't be loaded the button stays a plain link.
 const RATING_REFRESH_MS = 10000;
 
 function ChessButton() {
   const [rating, setRating] = useState(null);
-  const [revealed, setRevealed] = useState(false); // phones: shown after a tap on the pawn
-  const hideTimer = useRef(0);
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
   const lastFetch = useRef(0);
   const ctrl = useRef(null);
 
@@ -410,7 +416,7 @@ function ChessButton() {
 
   return (
     <a
-      className={`icon-link chess-link${rating ? " has-rating" : ""}${revealed ? " is-revealed" : ""}`}
+      className="icon-link back-btn chess-link"
       href={CHESS_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -420,56 +426,44 @@ function ChessButton() {
         if (e.pointerType === "mouse") playCapture();
       }}
       onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
-      onClick={(e) => {
-        // Phones: the first tap on the pawn shows the rating; the next one opens Chess.com.
-        if (!rating || revealed || !window.matchMedia("(hover: none)").matches) return;
-        e.preventDefault();
-        refresh();
-        setRevealed(true);
-        clearTimeout(hideTimer.current);
-        hideTimer.current = setTimeout(() => setRevealed(false), 6000);
-      }}
       onFocus={refresh}
     >
-      <ChessPawn size={22} />
-      {rating && (
-        <span className="chess-rating" aria-hidden="true">
-          <span className="chess-rating-label">Rapid</span> {num(String(rating))}
-        </span>
-      )}
+      <ChessPawn size={20} />
+      <span aria-hidden="true">{rating ? num(`Rapid ${rating}`) : "Chess.com"}</span>
     </a>
   );
 }
 
 // ---- Page styles -----------------------------------------------------------
-// Two looks for the whole page, each with its own button on the card's back.
+// Two looks for the whole page; one button on the card's back switches between them.
 // The content and layout stay the same; only the CSS changes. A first-time
 // visitor gets one of them at random, 50/50 (see public/theme-init.js, which
 // also applies it before paint). The look is remembered (localStorage
-// "style"), so a refresh keeps it, and the buttons change it.
+// "style"), so a refresh keeps it, and the button changes it.
 // Both looks keep the light/dark button; modes says what it switches between,
 // for screen readers.
-// TO ADD ONE: add an entry here, its id to STYLES in theme-init.js, and a
+// TO ADD ONE: add an entry here (the button steps through them in order), its id to STYLES in theme-init.js, and a
 // stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
 const PAGE_STYLES = [
   { id: "original", label: "Original", Icon: Grip, modes: { dark: "dark mode", light: "light mode" } },
   { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
 ];
 
-function StyleButton({ label, Icon, on, onPick }) {
+// Shows the look it switches to.
+function StyleButton({ pageStyle, onPick }) {
+  const next = PAGE_STYLES[(PAGE_STYLES.findIndex((s) => s.id === pageStyle) + 1) % PAGE_STYLES.length];
   return (
     <button
       type="button"
-      className="icon-link style-btn"
-      aria-pressed={on}
-      aria-label={`${label} theme`}
-      onClick={onPick}
+      className="icon-link back-btn style-btn"
+      aria-label={`Switch to the ${next.label} theme`}
+      onClick={() => onPick(next.id)}
       // Quick repeat clicks or taps here shouldn't count as the double tap that flips the card.
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
     >
-      <Icon size={20} />
-      <span className="style-btn-label" aria-hidden="true">{label}</span>
+      <next.Icon size={18} />
+      <span aria-hidden="true">{next.label}</span>
     </button>
   );
 }
@@ -503,7 +497,7 @@ function FlipButton({ ref, onFlip }) {
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
     >
-      <Rotate3d size={18} aria-hidden="true" />
+      <FlipIcon size={18} />
     </button>
   );
 }
@@ -529,7 +523,7 @@ function HeroLinks() {
 }
 
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time, the page style buttons and the Chess.com button. Click the
+// the local time, the page style button and the Chess.com button. Click the
 // flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
 const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
 
@@ -621,9 +615,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
             <div className="id-back-side">
               <LocalTime />
               <div className="id-back-actions">
-                {PAGE_STYLES.map((s) => (
-                  <StyleButton key={s.id} label={s.label} Icon={s.Icon} on={pageStyle === s.id} onPick={() => onPickStyle(s.id)} />
-                ))}
+                <StyleButton pageStyle={pageStyle} onPick={onPickStyle} />
                 <ChessButton />
               </div>
             </div>

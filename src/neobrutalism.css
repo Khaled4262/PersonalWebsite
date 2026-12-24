@@ -171,10 +171,7 @@
 :root[data-style="neo"] .site .link-row .resume-link { background: var(--nb-lead); font-weight: 700; }
 :root[data-style="neo"] .site .project-link { background: var(--nb-a); }
 :root[data-style="neo"] .site .chess-link { background: var(--nb-c); }
-:root[data-style="neo"] .site .style-btn[aria-pressed="true"] { background: var(--nb-lead); }
-:root[data-style="neo"] .site .style-btn { padding: 0 9px; }
-:root[data-style="neo"] .site .chess-link { padding: 0 8px; }
-:root[data-style="neo"] .chess-rating-label { opacity: 1; }
+:root[data-style="neo"] .site .style-btn { background: var(--nb-lead); }
 :root[data-style="neo"] .icon-swap-b { color: #000; }
 :root[data-style="neo"] .link-row { gap: 14px; }
 
@@ -186,7 +183,7 @@
 :root[data-style="neo"] .flip-btn { background: #fff; color: #000; font-weight: 700; }
 
 /* ---- Press: hovering starts the move, pressing pushes the block all the way
-   into its shadow. The style button stays pressed in while the style is on. ---- */
+   into its shadow. ---- */
 :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn) {
   transform: none;
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, width var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1),
@@ -198,8 +195,7 @@
     box-shadow: 2px 2px 0 #000;
   }
 }
-:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
-:root[data-style="neo"] .site .style-btn[aria-pressed="true"] {
+:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active {
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 #000;
 }
@@ -221,14 +217,13 @@
 /* ---- Reduced motion: nothing moves or eases. A press shows as the outer
    shadow flipping to the inside instead. ---- */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn, .style-btn[aria-pressed="true"]),
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn),
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):is(:hover, :active) {
     transform: none;
     transition: none;
   }
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active,
-  :root[data-style="neo"] .site .style-btn[aria-pressed="true"] { box-shadow: inset 4px 4px 0 #000; }
+  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active { box-shadow: inset 4px 4px 0 #000; }
   :root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active { translate: none; }
 }
 
