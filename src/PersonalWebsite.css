@@ -214,7 +214,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   text-transform: uppercase;
   color: var(--accent);
 }
-.id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; min-height: 1.2em; color: var(--ink); }
 .id-back-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 /* The buttons on the back are all the same fixed rectangle, narrow enough to
    sit beside the QR code on a 320px screen: side by side where the card has
@@ -255,8 +255,11 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   76% { transform: perspective(1400px) rotateY(-4deg); }
 }
 .id-face { position: relative; }
+/* Only the side facing you is ever shown (so there is one flip icon in view);
+   the other one goes once the turn is over. */
+.id-face[inert] { visibility: hidden; transition: visibility 0s 0.7s; }
 @media (prefers-reduced-motion: reduce) {
-  .id-card { transition: none; }
+  .id-card, .id-face[inert] { transition: none; }
   .id-card.is-nudging { animation: none; }
 }
 /* Flip icon in the corner of each face. Drawn small; ::after makes it 44px to tap. */
@@ -443,6 +446,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 /* The side cards step out of the way while one is open. */
 .carousel-stage.is-open .carousel-ring .project-card.is-side { opacity: 0; pointer-events: none; }
 .carousel-stage.is-dragging .project-card { transition: opacity 0.5s ease; }
+.carousel-stage.is-still .project-card { transition: none; }
 .carousel-ring .project-card.is-active { z-index: 3; opacity: 1; pointer-events: auto; }
 /* Side cards stay solid (no dots through them) but sink back under a veil of the page colour. */
 .carousel-ring .project-card.is-side { z-index: 2; opacity: 1; pointer-events: auto; }
@@ -777,6 +781,7 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   height: 14px;
   border-radius: 50%;
   pointer-events: none;
+  visibility: hidden; /* until the script starts moving it */
   background: radial-gradient(circle, rgba(var(--bubble), 1) 0%, rgba(var(--bubble), 0.85) 45%, rgba(var(--bubble), 0) 100%);
   box-shadow: 0 0 10px 3px rgba(var(--bubble), 0.55), 0 0 26px 10px rgba(var(--bubble), 0.25);
   will-change: transform;

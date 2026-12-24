@@ -15,11 +15,15 @@
  *   - Resume: drop a file at /public/resume.pdf — the "Resume" button
  *     opens it in a new tab.
  *
+ * The build also writes this page into index.html as plain HTML (see
+ * scripts/prerender.js), so the first render has to be the same for everyone:
+ * anything that depends on the visitor or the clock is filled in by an effect.
+ *
  * Colors, type, and spacing are all defined as CSS variables at the top
  * of PersonalWebsite.css — change a variable once, it updates everywhere.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
@@ -100,7 +104,7 @@ const PROJECTS = [
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
       "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
-    tech: ["Machine Learing", "Python", "Docker", "AWS"],
+    tech: ["Machine Learning", "Python", "Docker", "AWS"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
     shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
   },
@@ -147,6 +151,22 @@ const RESUME_URL = "/resume.pdf"; // replace with your actual file in /public
 
 // ---- Small building blocks ------------------------------------------
 
+// False in the prerendered HTML and while React takes that HTML over, then
+// true. For parts that only make sense with JavaScript running.
+const noSubscribe = () => () => {};
+function useIsLive() {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
+
+// A ref that sets CSS variables on its element. Used instead of the style prop,
+// which would put style="..." in the prerendered HTML, where the CSP blocks it.
+function cssVars(vars, ref) {
+  return (el) => {
+    if (ref) ref.current = el;
+    if (el) for (const [name, value] of Object.entries(vars)) el.style.setProperty(name, value);
+  };
+}
+
 // Odometer: each digit is a strip of 0-9 (twice) that rolls up to its value
 // the first time the number scrolls into view (and rolls again when it changes,
 // like the clock). Screen readers get the plain number. Every number on the
@@ -155,6 +175,7 @@ const STRIP = "01234567890123456789".split("");
 
 function Odometer({ value }) {
   const ref = useRef(null);
+  const live = useIsLive(); // the prerendered HTML has just the number, without the strips
   const [rolled, setRolled] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -168,12 +189,13 @@ function Odometer({ value }) {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  if (!live) return <span className="odometer" ref={ref}>{value}</span>;
   return (
     <span className={`odometer${rolled ? " is-rolled" : ""}`} ref={ref}>
       <span className="visually-hidden">{value}</span>
       <span className="odo-digits" aria-hidden="true">
         {[...value].map((d, i) => (
-          <span className="odo-digit" key={i} style={{ "--d": Number(d), "--i": i }}>
+          <span className="odo-digit" key={i} ref={cssVars({ "--d": d, "--i": i })}>
             <span className="odo-strip">
               {STRIP.map((n, k) => (n === "0"
                 ? <span key={k} className="zero">0<span className="zero-slash" /></span>
@@ -245,7 +267,7 @@ function ThemeToggle({ theme, onToggle, label }) {
       className={`theme-toggle is-${phase}${turning ? " is-turned" : ""}`}
       onClick={onClick}
       aria-label={label}
-      style={{ "--step": `${TOGGLE_STEP_MS}ms` }}
+      ref={cssVars({ "--step": `${TOGGLE_STEP_MS}ms` })}
     >
       <span className="toggle-row" aria-hidden="true">
         <span className="toggle-knob" />
@@ -264,14 +286,14 @@ function ThemeToggle({ theme, onToggle, label }) {
 function useHomeTime() {
   const format = () =>
     new Intl.DateTimeFormat("en-US", { timeZone: HOME_TIME_ZONE, hour: "numeric", minute: "2-digit" }).format(new Date());
-  const [time, setTime] = useState(format);
+  const [time, setTime] = useState(""); // filled in by the effect: the HTML is built long before it is read
   useEffect(() => {
     let timer = 0;
     const tick = () => {
       setTime(format());
       timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50); // just after each new minute
     };
-    timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
+    tick();
     return () => clearTimeout(timer);
   }, []);
   return time;
@@ -714,7 +736,7 @@ function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
   return (
     <article
       className={`project-card${open ? " open" : ""}${active ? " is-active" : ""}${Math.abs(rel) === 1 ? " is-side" : ""}`}
-      style={{ "--slot": slot }}
+      ref={cssVars({ "--slot": slot })}
       aria-hidden={!active}
       onClick={(e) => {
         if (!active) return onGo(rel); // a side card turns the ring to itself
@@ -805,6 +827,7 @@ function Projects() {
   const [openH, setOpenH] = useState(0); // height the open card needs, from the hidden sizer below
   const stageRef = useRef(null);
   const sizerRef = useRef(null);
+  const live = useIsLive(); // the prerendered HTML has each project once, without the ring's second copies
   const drag = useRef(null);
   const swiped = useRef(false);
 
@@ -827,7 +850,13 @@ function Projects() {
     const ro = new ResizeObserver(() => setOpenH(el.offsetHeight));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [active]);
+  }, [active, live]);
+
+  // The cards get their places on the ring here, with transitions still off
+  // (.is-still), so they don't slide into them when the page starts up.
+  useLayoutEffect(() => {
+    stageRef.current?.getBoundingClientRect();
+  }, []);
 
   const onPointerDown = (e) => {
     if (e.button !== 0) return;
@@ -882,9 +911,8 @@ function Projects() {
 
       <div className="carousel">
         <div
-          className={`carousel-stage${dragDeg ? " is-dragging" : ""}${open ? " is-open" : ""}`}
-          ref={stageRef}
-          style={{ "--open-h": `${openH}px` }}
+          className={`carousel-stage${dragDeg ? " is-dragging" : ""}${open ? " is-open" : ""}${live ? "" : " is-still"}`}
+          ref={cssVars({ "--open-h": `${openH}px` }, stageRef)}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -896,17 +924,19 @@ function Projects() {
             e.preventDefault();
           }}
         >
-          <div className="carousel-sizer" aria-hidden="true" inert>
-            <div className="project-card open" ref={sizerRef}>
-              <div className="project-card-head">
-                <span className="project-name">{num(PROJECTS[active].name)}</span>
-                <span className="project-full">{num(PROJECTS[active].full)}</span>
+          {live && (
+            <div className="carousel-sizer" aria-hidden="true" inert>
+              <div className="project-card open" ref={sizerRef}>
+                <div className="project-card-head">
+                  <span className="project-name">{num(PROJECTS[active].name)}</span>
+                  <span className="project-full">{num(PROJECTS[active].full)}</span>
+                </div>
+                <ProjectDetails p={PROJECTS[active]} />
               </div>
-              <ProjectDetails p={PROJECTS[active]} />
             </div>
-          </div>
-          <div className="carousel-ring" style={{ "--angle": `${angle}deg` }}>
-            {Array.from({ length: SLOTS }, (_, slot) => {
+          )}
+          <div className="carousel-ring" ref={cssVars({ "--angle": `${angle}deg` })}>
+            {Array.from({ length: live ? SLOTS : n }, (_, slot) => {
               const rel = mod(slot - activeSlot + SLOTS / 2, SLOTS) - SLOTS / 2;
               return (
                 <ProjectCard
@@ -1278,6 +1308,7 @@ function Bubble() {
     const start = () => {
       if (!stopped) return;
       stopped = false;
+      el.style.visibility = "visible";
       last = 0;
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerdown", onMove, { passive: true });
@@ -1305,34 +1336,37 @@ function Bubble() {
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
-  // Starts from the theme theme-init.js already applied (the saved one, or dark).
-  const [theme, setTheme] = useState(() => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
-  // The page style (one of PAGE_STYLES) that theme-init.js applied: the visitor's saved one, or a coin flip.
-  const [pageStyle, setPageStyle] = useState(() => {
-    const saved = document.documentElement.getAttribute("data-style");
-    return PAGE_STYLES.some((s) => s.id === saved) ? saved : "original";
-  });
+  // null until the visitor picks one here; until then it is what theme-init.js
+  // put on <html> (their saved choice, or dark and a coin flip). The prerendered
+  // HTML can't know that, so it shows the dark, original page.
+  const live = useIsLive();
+  const [pickedTheme, setPickedTheme] = useState(null);
+  const [pickedStyle, setPickedStyle] = useState(null);
+  const initial = (key) => (live ? document.documentElement.getAttribute(`data-${key}`) : null);
+  const theme = pickedTheme ?? (initial("theme") === "light" ? "light" : "dark");
+  const pageStyle = pickedStyle ?? PAGE_STYLES.find((s) => s.id === initial("style"))?.id ?? "original";
   const contentRef = useRef(null);
   useRubberBand(contentRef);
   useMagnetic();
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+  // Applies a choice to the page and remembers it across refreshes.
+  const choose = (key, value) => {
+    document.documentElement.setAttribute(`data-${key}`, value);
     try {
-      localStorage.setItem("theme", theme); // remembered across refreshes
+      localStorage.setItem(key, value);
     } catch {
-      // Storage blocked: the theme just won't be remembered.
+      // Storage blocked: it just won't be remembered.
     }
-  }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-style", pageStyle);
-    try {
-      localStorage.setItem("style", pageStyle);
-    } catch {
-      // Storage blocked: the style just won't be remembered.
-    }
-  }, [pageStyle]);
+  };
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setPickedTheme(next);
+    choose("theme", next);
+  };
+  const pickStyle = (id) => {
+    setPickedStyle(id);
+    choose("style", id);
+  };
 
   return (
     <div className="site">
@@ -1341,9 +1375,9 @@ export default function PersonalWebsite() {
       <main className="stretch" ref={contentRef}>
         <Hero
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          onToggleTheme={toggleTheme}
           pageStyle={pageStyle}
-          onPickStyle={setPageStyle}
+          onPickStyle={pickStyle}
         />
         <Work />
         <Projects />
