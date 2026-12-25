@@ -78,7 +78,7 @@
 }
 
 /* ---- Blocks ---- */
-:root[data-style="neo"] :is(.photo-circle, .id-face, .id-qr, .id-time, .tl-job, .company-logo, .project-card, .project-shot, .tech-tag, .theme-toggle, .icon-link, .flip-btn) {
+:root[data-style="neo"] :is(.photo-circle, .id-face, .id-qr, .id-time, .tl-job, .company-logo, .project-shot, .tech-tag, .theme-toggle, .icon-link, .flip-btn) {
   border: var(--nb-line);
   border-radius: var(--nb-r);
   box-shadow: var(--nb-shadow);
@@ -137,30 +137,14 @@
 :root[data-style="neo"] .company-logo:not(.is-link) { box-shadow: none; }
 
 /* ---- Projects ---- */
-/* 4px less on each side, so the open card's shadow isn't cut at the column's edge. */
-:root[data-style="neo"] .carousel { --card-open-w: min(640px, calc(100cqi - 8px)); }
-:root[data-style="neo"] .project-card.is-side::after { opacity: 0; }
-:root[data-style="neo"] .project-card .project-card-head {
-  border-radius: 0;
-  background: var(--nb-b);
-  color: #000;
-}
-:root[data-style="neo"] .project-card:not(.open) .project-card-head { padding: 10px 16px 12px; border-top: var(--nb-line); }
-:root[data-style="neo"] .project-card.open .project-card-head { padding: 12px 21px; border-bottom: var(--nb-line); }
-:root[data-style="neo"] .project-card .project-card-head .project-full { color: #000; opacity: 1; }
-:root[data-style="neo"] .project-card.is-active:not(.open):hover .project-full { color: #000; opacity: 1; }
-:root[data-style="neo"] .project-name { font-family: 'Unbounded', Georgia, sans-serif; font-weight: 900; font-size: 17px; }
-:root[data-style="neo"] .project-cover { border-radius: 0; }
-:root[data-style="neo"] .project-card-body-inner,
-:root[data-style="neo"] .carousel-sizer .project-card-body-inner { padding: 18px 25px 20px 21px; }
+/* The directory keeps its own look and radius, framed like every other block. */
+:root[data-style="neo"] :is(.prism, .project-dialog) { border: var(--nb-line); box-shadow: var(--nb-shadow); }
+:root[data-style="neo"] .project-dialog { border-radius: var(--nb-r); }
+:root[data-style="neo"] .project-dialog-head { padding: 14px 21px; margin-bottom: 18px; border-bottom: var(--nb-line); background: var(--tint, var(--nb-b)); }
+:root[data-style="neo"] .project-details { padding: 0 25px 22px 21px; }
 :root[data-style="neo"] .project-shot { margin: 0 0 18px; box-sizing: border-box; }
 :root[data-style="neo"] .tech-tags { gap: 10px; }
 :root[data-style="neo"] .tech-tag { background: var(--nb-c); font-weight: 700; padding: 3px 10px; box-shadow: none; }
-:root[data-style="neo"] .carousel-controls { margin-top: 20px; }
-:root[data-style="neo"] .carousel-dots { gap: 6px; }
-:root[data-style="neo"] .carousel-dot::before { inset: 4px; box-sizing: border-box; border: var(--nb-line); border-radius: 4px; background: #fff; }
-:root[data-style="neo"] .carousel-dot:hover::before { background: var(--nb-c); }
-:root[data-style="neo"] .carousel-dot.is-active::before { background: var(--nb-lead); transform: none; }
 
 /* ---- Buttons ---- */
 :root[data-style="neo"] .site .icon-link { color: #000; background: #fff; }
@@ -199,20 +183,11 @@
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 #000;
 }
-/* The front project card presses in too. It uses the separate translate
-   property because transform already places it on the ring. */
-:root[data-style="neo"] .project-card,
-:root[data-style="neo"] .project-card.open,
-:root[data-style="neo"] .project-card.is-active:hover { box-shadow: var(--nb-shadow); }
-:root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active {
-  translate: 4px 4px;
-  box-shadow: 0 0 0 #000;
-}
 
 /* ---- Keyboard focus: a blue ring outside the border and its shadow ---- */
 :root[data-style="neo"] .site :focus-visible { outline: 4px solid var(--nb-focus); outline-offset: 5px; }
-:root[data-style="neo"] .site .project-card-head:focus-visible { outline-offset: -9px; }
-:root[data-style="neo"] .site .carousel-dot:focus-visible { outline-width: 3px; outline-offset: 0; border-radius: 6px; }
+/* Blue is too dark on the black directory, so a row's ring takes its own colour. */
+:root[data-style="neo"] .site .prism-row:focus-visible { outline: 4px solid currentColor; outline-offset: -10px; }
 
 /* ---- Reduced motion: nothing moves or eases. A press shows as the outer
    shadow flipping to the inside instead. ---- */
@@ -224,7 +199,6 @@
   }
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
   :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active { box-shadow: inset 4px 4px 0 #000; }
-  :root[data-style="neo"] .carousel-stage:not(.is-dragging) .project-card.is-active:not(.open):active { translate: none; }
 }
 
 /* The icon buttons are one size, as tall as Resume. */
@@ -234,10 +208,6 @@
 }
 
 /* ---- Phones ---- */
-/* No side cards: cut off at the screen's edge, their borders would be missing a side. */
-@media (max-width: 640px) {
-  :root[data-style="neo"] .project-card.is-side { opacity: 0; pointer-events: none; }
-}
 @media (max-width: 700px) {
   :root[data-style="neo"] .hero { gap: 26px; }
 }

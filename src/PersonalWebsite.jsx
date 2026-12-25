@@ -23,11 +23,12 @@
  * of PersonalWebsite.css — change a variable once, it updates everywhere.
  */
 
-import { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip } from "lucide-react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip, X } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
+import { ARROW_PATH, ARROW_WIDTH, startGlassSphere } from "./glassSphere.js";
 
 function Github({ size = 20 }) {
   return (
@@ -97,10 +98,12 @@ const WORK = {
   ],
 };
 
+// accent: the pastel its row turns in the directory.
 const PROJECTS = [
   {
     id: "nadtfe",
     name: "NADTFE",
+    accent: "#c9b5ff",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
       "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
@@ -109,18 +112,9 @@ const PROJECTS = [
     shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
   },
   {
-    id: "githealth",
-    name: "githealth",
-    full: "GitHub-style habit tracker with streaks and a browser extension",
-    summary:
-      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
-    tech: ["React", "JavaScript", "Browser Extension"],
-    link: "https://github.com/Khaled4262/githealth",
-    shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
-  },
-  {
     id: "gitwall",
     name: "gitwall",
+    accent: "#8fcfff",
     full: "Live wallpaper player for Windows",
     summary:
       "A free live wallpaper player for Windows 10 and 11 that plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor. Shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery, all in a 2 MB download.",
@@ -129,8 +123,20 @@ const PROJECTS = [
     shot: { file: "gitwall", sizes: [640, 840], w: 840, h: 700, alt: "gitwall's window, choosing a live wallpaper for each display" },
   },
   {
+    id: "githealth",
+    name: "githealth",
+    accent: "#9cf0c2",
+    full: "GitHub-style habit tracker with streaks and a browser extension",
+    summary:
+      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
+    tech: ["React", "JavaScript", "Browser Extension"],
+    link: "https://github.com/Khaled4262/githealth",
+    shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
+  },
+  {
     id: "gradevault",
     name: "GradeVault",
+    accent: "#ffc09c",
     full: "Secure grading platform.",
     summary:
       "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
@@ -715,74 +721,20 @@ function TechTags({ tech }) {
   );
 }
 
-// ---- Projects: a 3D carousel -------------------------------------------
-// The cards stand on a ring seen from the front; the one facing you is the
-// current project and its neighbours peek out at the sides. Every card is the
-// same size, open or closed: opening one only swaps what is inside it. Swipe
-// (or drag) the card, use the arrows or dots, or press Left/Right to turn the
-// ring: the current card leaves to the left and the next comes in from the
-// right. The ring has two copies of each project (8 slots, 45 degrees apart)
-// so the side cards face you at an angle instead of edge-on.
-const SLOTS = PROJECTS.length * 2;
-const SLOT_DEG = 360 / SLOTS;
-const SWIPE_PX = 40; // how far a swipe has to travel to turn the ring
-
-const mod = (a, n) => ((a % n) + n) % n;
-
-function ProjectCard({ p, slot, rel, open, onToggle, onGo }) {
-  const active = rel === 0;
-  const headId = `project-${p.id}-head`;
-  const bodyId = `project-${p.id}-body`;
-  return (
-    <article
-      className={`project-card${open ? " open" : ""}${active ? " is-active" : ""}${Math.abs(rel) === 1 ? " is-side" : ""}`}
-      ref={cssVars({ "--slot": slot })}
-      aria-hidden={!active}
-      onClick={(e) => {
-        if (!active) return onGo(rel); // a side card turns the ring to itself
-        if (e.target.closest("a")) return; // the GitHub link works on its own
-        if (e.target.closest(".project-card-head")) return; // the header button toggles itself
-        onToggle();
-      }}
-    >
-      {p.shot && <ProjectShot shot={p.shot} cover />}
-      <span className="project-spacer" />
-      <button
-        type="button"
-        className="project-card-head"
-        id={active ? headId : undefined}
-        aria-expanded={active ? open : undefined}
-        aria-controls={active ? bodyId : undefined}
-        tabIndex={active ? 0 : -1}
-        onClick={() => active && onToggle()}
-      >
-        <span className="project-name">{num(p.name)}</span>
-        <span className="project-full">{num(p.full)}</span>
-      </button>
-      <div className="project-card-body" id={active ? bodyId : undefined} role={active ? "region" : undefined} aria-labelledby={active ? headId : undefined} inert={!open}>
-        <ProjectDetails p={p} />
-      </div>
-      <span className="project-spacer" />
-    </article>
-  );
-}
-
 // A project's screenshot (public/projects/<file>-<width>.webp): a small and
 // a large WebP, so phones load the small one and sharp screens the large
 // one. width/height keep its space reserved before it loads. A themed shot
 // has a -light and a -dark version and shows the one matching the site.
-// cover: the same picture filling a closed card behind its title (decorative,
-// so screen readers skip it; the open card's copy carries the description).
-function ProjectShot({ shot, cover = false }) {
+function ProjectShot({ shot }) {
   const img = (suffix, className) => (
     <img
-      className={`${cover ? "project-cover" : "project-shot"}${className ? ` ${className}` : ""}`}
+      className={`project-shot${className ? ` ${className}` : ""}`}
       src={`/projects/${shot.file}${suffix}-${shot.sizes[0]}.webp`}
       srcSet={shot.sizes.map((w) => `/projects/${shot.file}${suffix}-${w}.webp ${w}w`).join(", ")}
-      sizes={cover ? "(max-width: 640px) 84vw, 376px" : "(max-width: 640px) 90vw, 592px"}
+      sizes="(max-width: 640px) 90vw, 592px"
       width={shot.w}
       height={shot.h}
-      alt={cover ? "" : shot.alt}
+      alt={shot.alt}
       loading="lazy"
       decoding="async"
       draggable="false"
@@ -799,7 +751,7 @@ function ProjectShot({ shot, cover = false }) {
 
 function ProjectDetails({ p }) {
   return (
-    <div className="project-card-body-inner">
+    <div className="project-details">
       {p.shot && <ProjectShot shot={p.shot} />}
       <p className="project-summary">{num(p.summary)}</p>
       <TechTags tech={p.tech} />
@@ -819,158 +771,106 @@ function ProjectDetails({ p }) {
   );
 }
 
+// A project's details, opened by its row. Always in the HTML (closed), so the
+// text is there for search engines too. The native dialog brings the focus
+// handling and Escape; clicking outside it closes it as well.
+function ProjectDialog({ p, onClose }) {
+  const titleId = `project-${p.id}-title`;
+  return (
+    <dialog
+      id={`project-${p.id}`}
+      ref={cssVars({ "--tint": p.accent })}
+      className="project-dialog"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+    >
+      <div className="project-dialog-inner">
+        <div className="project-dialog-head">
+          <div>
+            <h3 id={titleId}>{p.name}</h3>
+            <p className="project-full">{num(p.full)}</p>
+          </div>
+          <button type="button" className="icon-link project-close" aria-label="Close" onClick={(e) => e.currentTarget.closest("dialog").close()}>
+            <X size={20} strokeWidth={2.4} />
+          </button>
+        </div>
+        <ProjectDetails p={p} />
+      </div>
+    </dialog>
+  );
+}
+
+// ---- Projects: a directory under glass -----------------------------------
+// One row per project: the name, an arrow, nothing else. A glass sphere drawn
+// in WebGL (glassSphere.js) follows the pointer and refracts the names. The
+// names stay real HTML and the sphere's canvas ignores the pointer, so rows
+// work like any button: click, tap, Enter, or Up/Down/Home/End to move.
+const NAME_MAX = 0.73; // widest a name may get, as a share of the directory
+const NAME_STRETCH = 1.3;
+
+// Sets the names extra wide, less so for long ones so they all fit.
+function fitNames(directory) {
+  for (const name of directory.querySelectorAll(".prism-name")) {
+    const room = (directory.clientWidth * NAME_MAX) / name.offsetWidth;
+    name.style.setProperty("--stretch", Math.min(room, NAME_STRETCH).toFixed(3));
+  }
+}
+
 function Projects() {
-  const n = PROJECTS.length;
-  const [turn, setTurn] = useState(0); // keeps counting past the ends so the ring always turns the short way
-  const [open, setOpen] = useState(false);
-  const [dragDeg, setDragDeg] = useState(0); // live turn while a finger or mouse drags the ring
-  const [openH, setOpenH] = useState(0); // height the open card needs, from the hidden sizer below
-  const stageRef = useRef(null);
-  const sizerRef = useRef(null);
-  const live = useIsLive(); // the prerendered HTML has each project once, without the ring's second copies
-  const drag = useRef(null);
-  const swiped = useRef(false);
+  const directoryRef = useRef(null);
+  const canvasRef = useRef(null);
+  const sphere = useRef(null);
 
-  const activeSlot = mod(turn, SLOTS);
-  const active = mod(turn, n);
-
-  const go = (steps) => {
-    if (!steps) return;
-    setOpen(false);
-    setTurn((t) => t + steps);
-  };
-  const goTo = (i) => go(mod(i - active + n / 2, n) - n / 2);
-
-  // Opened, the front card grows (wider, and as tall as its details need)
-  // instead of scrolling, and the stage grows with it. The size comes from an
-  // invisible open copy of the current card at the open width.
   useEffect(() => {
-    const el = sizerRef.current;
-    if (!el || !("ResizeObserver" in window)) return;
-    const ro = new ResizeObserver(() => setOpenH(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [active, live]);
-
-  // The cards get their places on the ring here, with transitions still off
-  // (.is-still), so they don't slide into them when the page starts up.
-  useLayoutEffect(() => {
-    stageRef.current?.getBoundingClientRect();
+    // Fitted before the sphere starts, and again before it redraws when the web font lands.
+    const fit = () => fitNames(directoryRef.current);
+    fit();
+    document.fonts.addEventListener("loadingdone", fit);
+    sphere.current = startGlassSphere(directoryRef.current, canvasRef.current);
+    return () => {
+      document.fonts.removeEventListener("loadingdone", fit);
+      sphere.current.stop();
+    };
   }, []);
 
-  const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    // One card width of dragging = one step of the ring.
-    const w = stageRef.current?.querySelector(".project-card.is-active")?.offsetWidth || 400;
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, w, on: false };
-    swiped.current = false;
-  };
-  const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (!d.on) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (drag.current = null); // a scroll, not a swipe
-      if (Math.abs(dx) < 8) return;
-      d.on = true;
-      stageRef.current?.setPointerCapture(e.pointerId);
-    }
-    setDragDeg((dx / d.w) * SLOT_DEG);
-  };
-  const onPointerUp = (e) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d || !d.on) return;
-    const dx = e.clientX - d.x;
-    swiped.current = true; // swallow the click that follows the drag
-    setDragDeg(0);
-    if (Math.abs(dx) >= SWIPE_PX) go(dx < 0 ? 1 : -1);
-  };
-  const onPointerCancel = () => {
-    drag.current = null;
-    setDragDeg(0);
+  const open = (id) => {
+    document.getElementById(`project-${id}`).showModal();
+    sphere.current?.setPaused(true);
   };
 
   const onKeyDown = (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      go(e.key === "ArrowRight" ? 1 : -1);
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      setOpen(false);
-      document.getElementById(`project-${PROJECTS[active].id}-head`)?.focus();
-    }
+    const rows = [...directoryRef.current.querySelectorAll(".prism-row")];
+    const at = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    rows[Math.min(Math.max(to, 0), rows.length - 1)].focus();
   };
 
-  const angle = -turn * SLOT_DEG + dragDeg;
-
   return (
-    <section id="projects" aria-roledescription="carousel" aria-label="Projects" onKeyDown={onKeyDown}>
+    <section id="projects">
       <h2 className="section-title"><Wall>Projects</Wall></h2>
-
-      <div className="carousel">
-        <div
-          className={`carousel-stage${dragDeg ? " is-dragging" : ""}${open ? " is-open" : ""}${live ? "" : " is-still"}`}
-          ref={cssVars({ "--open-h": `${openH}px` }, stageRef)}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
-          onClickCapture={(e) => {
-            if (!swiped.current) return;
-            swiped.current = false;
-            e.stopPropagation();
-            e.preventDefault();
-          }}
-        >
-          {live && (
-            <div className="carousel-sizer" aria-hidden="true" inert>
-              <div className="project-card open" ref={sizerRef}>
-                <div className="project-card-head">
-                  <span className="project-name">{num(PROJECTS[active].name)}</span>
-                  <span className="project-full">{num(PROJECTS[active].full)}</span>
-                </div>
-                <ProjectDetails p={PROJECTS[active]} />
-              </div>
-            </div>
-          )}
-          <div className="carousel-ring" ref={cssVars({ "--angle": `${angle}deg` })}>
-            {Array.from({ length: live ? SLOTS : n }, (_, slot) => {
-              const rel = mod(slot - activeSlot + SLOTS / 2, SLOTS) - SLOTS / 2;
-              return (
-                <ProjectCard
-                  key={slot}
-                  slot={slot}
-                  rel={rel}
-                  p={PROJECTS[slot % n]}
-                  open={rel === 0 && open}
-                  onToggle={() => setOpen((o) => !o)}
-                  onGo={go}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="carousel-controls">
-          <div className="carousel-dots" role="group" aria-label="Choose a project">
-            {PROJECTS.map((p, i) => (
-              <button
-                type="button"
-                key={p.id}
-                className={`carousel-dot${i === active ? " is-active" : ""}`}
-                aria-label={p.name}
-                aria-current={i === active ? "true" : undefined}
-                onClick={() => goTo(i)}
-              />
-            ))}
-          </div>
-        </div>
-        <p className="visually-hidden" aria-live="polite">
-          {`Project ${active + 1} of ${n}: ${PROJECTS[active].name}`}
-        </p>
+      <div className="prism" ref={directoryRef} onKeyDown={onKeyDown}>
+        <ul className="prism-list">
+          {PROJECTS.map((p) => (
+            <li key={p.id}>
+              <h3>
+                <button type="button" className="prism-row" aria-haspopup="dialog" ref={cssVars({ "--tint": p.accent })} onClick={() => open(p.id)}>
+                  <span className="prism-name">{p.name}</span>
+                  <svg className="prism-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ARROW_WIDTH} aria-hidden="true">
+                    <path d={ARROW_PATH} />
+                  </svg>
+                </button>
+              </h3>
+            </li>
+          ))}
+        </ul>
+        <canvas className="prism-sphere" ref={canvasRef} aria-hidden="true" />
       </div>
+      {PROJECTS.map((p) => (
+        <ProjectDialog key={p.id} p={p} onClose={() => sphere.current?.setPaused(false)} />
+      ))}
     </section>
   );
 }
