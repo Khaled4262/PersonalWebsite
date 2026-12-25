@@ -8,8 +8,9 @@
  *
  *   - the names, arrows and dividers are drawn into a mask texture from the
  *     exact positions of the HTML text (redrawn only on resize or font load)
- *   - each row's colour is read from the HTML every frame, so a hover fade
- *     happens inside the glass at the same moment as outside it
+ *   - the panel's, the dividers' and each row's colour are read from the HTML
+ *     every frame, so a hover fade or a theme change happens inside the glass
+ *     at the same moment as outside it
  *
  * The HTML text stays the real thing: the canvas only covers the sphere and
  * its shadow, never takes a click, and if WebGL2 is missing nothing is drawn
@@ -46,6 +47,8 @@ precision highp int;
 
 uniform sampler2D uMask;   // r: names and arrows, g: dividers
 uniform sampler2D uColors; // one texel per row
+uniform vec3 uPanel;       // the directory's background, sRGB
+uniform vec3 uRule;        // its dividers, sRGB
 uniform vec2 uOrigin;      // canvas corner on the directory, px
 uniform vec2 uCenter;      // sphere centre on the directory, px
 uniform vec2 uSize;        // directory size, px
@@ -64,8 +67,6 @@ const float BEND = 0.21;        // index above air at the core; it thins out tow
                                 // which magnifies the middle and squeezes the edges
 const float DISPERSION = 0.05;  // index spread between green and red/blue near the rim
 const int BANDS = 18;           // wavelengths traced per pixel
-const vec3 PAPER = vec3(0.00334, 0.00334, 0.00439); // #0B0B0E, linear
-const vec3 RULE = vec3(0.0194, 0.0194, 0.0242);     // #26262B, linear
 
 vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 toSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -81,7 +82,7 @@ vec4 page(vec2 at, float lod) {
   int row = clamp(int(floor(uv.y * float(rows))), 0, rows - 1);
   vec3 color = toLinear(texelFetch(uColors, ivec2(row, 0), 0).rgb);
   float on = clamp(0.5 - edge, 0.0, 1.0);
-  return vec4(mix(mix(PAPER, RULE, ink.g), color, ink.r) * on, on);
+  return vec4(mix(mix(toLinear(uPanel), toLinear(uRule), ink.g), color, ink.r) * on, on);
 }
 
 // Where the ray for front-surface point n lands on the page, for one index.
@@ -295,6 +296,7 @@ function drawMask(mask, directory, rows, scale) {
   });
 }
 
+const rgb = (color) => color.match(/[\d.]+/g).slice(0, 3).map(Number); // from "rgb(r, g, b)"
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
 /**
@@ -329,7 +331,7 @@ export function startGlassSphere(directory, canvas) {
     gl.useProgram(program);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     const u = {};
-    for (const name of ["uMask", "uColors", "uOrigin", "uCenter", "uSize", "uCorner", "uRadius", "uDpr", "uHeight", "uStretch", "uSway", "uTime"]) {
+    for (const name of ["uMask", "uColors", "uPanel", "uRule", "uOrigin", "uCenter", "uSize", "uCorner", "uRadius", "uDpr", "uHeight", "uStretch", "uSway", "uTime"]) {
       u[name] = gl.getUniformLocation(program, name);
     }
     gl.uniform1i(u.uMask, 0);
@@ -418,10 +420,11 @@ export function startGlassSphere(directory, canvas) {
     if (!gpu || !width) return;
     // Straight from the HTML, so CSS owns the colours and their fades.
     rows.forEach((row, i) => {
-      const [r, g, b] = getComputedStyle(row).color.match(/[\d.]+/g).map(Number);
-      colors.set([r, g, b, 255], i * 4);
+      colors.set([...rgb(getComputedStyle(row).color), 255], i * 4);
     });
     const { u } = gpu;
+    gl.uniform3fv(u.uPanel, rgb(getComputedStyle(directory).backgroundColor).map((v) => v / 255));
+    gl.uniform3fv(u.uRule, rgb(getComputedStyle(rows.at(-1).closest("li")).borderTopColor).map((v) => v / 255));
     gl.activeTexture(gl.TEXTURE1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, rows.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, colors);
 
@@ -502,6 +505,9 @@ export function startGlassSphere(directory, canvas) {
   for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) {
     on(directory, type, () => calm.matches && requestAnimationFrame(() => !stopped && draw()));
   }
+  // A new theme or palette changes the colours too.
+  const themes = new MutationObserver(() => calm.matches && draw());
+  themes.observe(document.documentElement, { attributeFilter: ["data-theme", "data-palette"] });
   on(calm, "change", settle);
   on(canvas, "webglcontextrestored", () => {
     if (setup()) measure();
@@ -516,6 +522,7 @@ export function startGlassSphere(directory, canvas) {
 
   if (!setup()) {
     cleanup.abort();
+    themes.disconnect();
     return off;
   }
   const resizes = new ResizeObserver(measure);
@@ -540,6 +547,7 @@ export function startGlassSphere(directory, canvas) {
       cleanup.abort();
       resizes.disconnect();
       views.disconnect();
+      themes.disconnect();
       canvas.classList.remove("is-ready");
       if (!gpu) return;
       gl.deleteTexture(gpu.mask);

@@ -19,12 +19,12 @@
  * scripts/prerender.js), so the first render has to be the same for everyone:
  * anything that depends on the visitor or the clock is filled in by an effect.
  *
- * Colors, type, and spacing are all defined as CSS variables at the top
- * of PersonalWebsite.css — change a variable once, it updates everywhere.
+ * Layout and type are in PersonalWebsite.css; colors, borders and shadows are
+ * in neobrutalism.css — change a variable there once, it updates everywhere.
  */
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
-import { FileText, Check, Sun, Moon, CodeXml, Bot, Grip, X } from "lucide-react";
+import { FileText, Check, Sun, Moon, CodeXml, Bot, Contrast, Palette, X } from "lucide-react";
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
@@ -63,16 +63,6 @@ function ChessPawn({ size = 20 }) {
   );
 }
 
-// A square with a thick outline and a hard shadow, for the Neobrutalism button.
-function NeoSquare({ size = 20 }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size} aria-hidden="true">
-      <path fillRule="evenodd" d="M2 2h16v16H2zM5 5v10h10V5z" />
-      <path d="M19.5 6.5H22V22H6.5v-2.5h13z" />
-    </svg>
-  );
-}
-
 // Two arrows chasing each other, for the card's flip buttons.
 function FlipIcon({ size = 20 }) {
   const arrow = "M8.8 31.3A26.6 26.6 0 0 1 35.4 4.8C45.5 4.8 54 9.5 60 17.9M60 7.2v10.7H49.2";
@@ -98,12 +88,13 @@ const WORK = {
   ],
 };
 
-// accent: the pastel its row turns in the directory.
+// accent: the pastel its row turns in the directory; accentDeep: the same on white.
 const PROJECTS = [
   {
     id: "nadtfe",
     name: "NADTFE",
     accent: "#c9b5ff",
+    accentDeep: "#6b3fd4",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
       "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
@@ -115,6 +106,7 @@ const PROJECTS = [
     id: "gitwall",
     name: "gitwall",
     accent: "#8fcfff",
+    accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
       "A free live wallpaper player for Windows 10 and 11 that plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor. Shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery, all in a 2 MB download.",
@@ -126,6 +118,7 @@ const PROJECTS = [
     id: "githealth",
     name: "githealth",
     accent: "#9cf0c2",
+    accentDeep: "#0a7a48",
     full: "GitHub-style habit tracker with streaks and a browser extension",
     summary:
       "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
@@ -137,6 +130,7 @@ const PROJECTS = [
     id: "gradevault",
     name: "GradeVault",
     accent: "#ffc09c",
+    accentDeep: "#b04a0c",
     full: "Secure grading platform.",
     summary:
       "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
@@ -462,29 +456,25 @@ function ChessButton() {
   );
 }
 
-// ---- Page styles -----------------------------------------------------------
-// Two looks for the whole page; one button on the card's back switches between them.
-// The content and layout stay the same; only the CSS changes. A first-time
-// visitor gets one of them at random, 50/50 (see public/theme-init.js, which
-// also applies it before paint). The look is remembered (localStorage
-// "style"), so a refresh keeps it, and the button changes it.
-// Both looks keep the light/dark button; modes says what it switches between,
-// for screen readers.
-// TO ADD ONE: add an entry here (the button steps through them in order), its id to STYLES in theme-init.js, and a
-// stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
-const PAGE_STYLES = [
-  { id: "original", label: "Original", Icon: Grip, modes: { dark: "dark mode", light: "light mode" } },
-  { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
+// ---- Colours ---------------------------------------------------------------
+// Two palettes; the button on the card's back switches between them, and the
+// light/dark button swaps the colours within each. modes says what that button
+// switches to, for screen readers. Nothing is saved: every visit starts on
+// white on black (the data attributes on <html> in index.html, matching the
+// first entry here). The colours themselves are in neobrutalism.css.
+const PALETTES = [
+  { id: "mono", label: "Black & white", name: "black and white", Icon: Contrast, modes: { dark: "white on black", light: "black on white" } },
+  { id: "color", label: "Color", name: "the color palette", Icon: Palette, modes: { dark: "violet and lime colors", light: "pink and yellow colors" } },
 ];
 
-// Shows the look it switches to.
-function StyleButton({ pageStyle, onPick }) {
-  const next = PAGE_STYLES[(PAGE_STYLES.findIndex((s) => s.id === pageStyle) + 1) % PAGE_STYLES.length];
+// Shows the palette it switches to.
+function PaletteButton({ palette, onPick }) {
+  const next = PALETTES.find((p) => p.id !== palette);
   return (
     <button
       type="button"
-      className="icon-link back-btn style-btn"
-      aria-label={`Switch to the ${next.label} theme`}
+      className="icon-link back-btn palette-btn"
+      aria-label={`Switch to ${next.name}`}
       onClick={() => onPick(next.id)}
       // Quick repeat clicks or taps here shouldn't count as the double tap that flips the card.
       onDoubleClick={(e) => e.stopPropagation()}
@@ -496,7 +486,7 @@ function StyleButton({ pageStyle, onPick }) {
   );
 }
 
-// Neobrutalism only: a smiley starburst stuck on the photo's corner.
+// A smiley starburst stuck on the photo's corner.
 const BURST = "M38.0 4.0L44.7 12.9L55.0 8.6L56.4 19.6L67.4 21.0L63.1 31.3L72.0 38.0L63.1 44.7L67.4 55.0L56.4 56.4L55.0 67.4L44.7 63.1L38.0 72.0L31.3 63.1L21.0 67.4L19.6 56.4L8.6 55.0L12.9 44.7L4.0 38.0L12.9 31.3L8.6 21.0L19.6 19.6L21.0 8.6L31.3 12.9z";
 
 function NeoSticker() {
@@ -551,11 +541,11 @@ function HeroLinks() {
 }
 
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time, the page style button and the Chess.com button. Click the
+// the local time, the palette button and the Chess.com button. Click the
 // flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
 const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
 
-function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
+function Hero({ theme, onToggleTheme, palette, onPickPalette }) {
   const [flipped, setFlipped] = useState(false);
   // On every load the card wiggles once (after the signature has drawn) to hint
   // that it can be flipped. Stops early if the card is flipped first.
@@ -566,7 +556,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
   const backFlipRef = useRef(null);
   const moveFocus = useRef(false);
   const cardRef = useRef(null);
-  const { modes } = PAGE_STYLES.find((s) => s.id === pageStyle);
+  const { modes } = PALETTES.find((p) => p.id === palette);
 
   // The project cards are as tall as this card: share its height as --id-card-h.
   useEffect(() => {
@@ -612,7 +602,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
     <section className="hero" id="hero">
       <div className="photo-wrap">
         <PhotoCircle />
-        {pageStyle === "neo" && <NeoSticker />}
+        <NeoSticker />
       </div>
       <div className="hero-info">
         {/* Above the card's top-right corner; the page's top-right corner on phones. */}
@@ -643,7 +633,7 @@ function Hero({ theme, onToggleTheme, pageStyle, onPickStyle }) {
             <div className="id-back-side">
               <LocalTime />
               <div className="id-back-actions">
-                <StyleButton pageStyle={pageStyle} onPick={onPickStyle} />
+                <PaletteButton palette={palette} onPick={onPickPalette} />
                 <ChessButton />
               </div>
             </div>
@@ -856,7 +846,7 @@ function Projects() {
           {PROJECTS.map((p) => (
             <li key={p.id}>
               <h3>
-                <button type="button" className="prism-row" aria-haspopup="dialog" ref={cssVars({ "--tint": p.accent })} onClick={() => open(p.id)}>
+                <button type="button" className="prism-row" aria-haspopup="dialog" ref={cssVars({ "--tint": p.accent, "--tint-deep": p.accentDeep })} onClick={() => open(p.id)}>
                   <span className="prism-name">{p.name}</span>
                   <svg className="prism-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ARROW_WIDTH} aria-hidden="true">
                     <path d={ARROW_PATH} />
@@ -1236,36 +1226,21 @@ function Bubble() {
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
-  // null until the visitor picks one here; until then it is what theme-init.js
-  // put on <html> (their saved choice, or dark and a coin flip). The prerendered
-  // HTML can't know that, so it shows the dark, original page.
-  const live = useIsLive();
-  const [pickedTheme, setPickedTheme] = useState(null);
-  const [pickedStyle, setPickedStyle] = useState(null);
-  const initial = (key) => (live ? document.documentElement.getAttribute(`data-${key}`) : null);
-  const theme = pickedTheme ?? (initial("theme") === "light" ? "light" : "dark");
-  const pageStyle = pickedStyle ?? PAGE_STYLES.find((s) => s.id === initial("style"))?.id ?? "original";
+  // The starting values match the data attributes on <html> in index.html.
+  const [theme, setTheme] = useState("dark");
+  const [palette, setPalette] = useState("mono");
   const contentRef = useRef(null);
   useRubberBand(contentRef);
   useMagnetic();
 
-  // Applies a choice to the page and remembers it across refreshes.
-  const choose = (key, value) => {
-    document.documentElement.setAttribute(`data-${key}`, value);
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      // Storage blocked: it just won't be remembered.
-    }
-  };
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
-    setPickedTheme(next);
-    choose("theme", next);
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
   };
-  const pickStyle = (id) => {
-    setPickedStyle(id);
-    choose("style", id);
+  const pickPalette = (id) => {
+    setPalette(id);
+    document.documentElement.dataset.palette = id;
   };
 
   return (
@@ -1276,8 +1251,8 @@ export default function PersonalWebsite() {
         <Hero
           theme={theme}
           onToggleTheme={toggleTheme}
-          pageStyle={pageStyle}
-          onPickStyle={pickStyle}
+          palette={palette}
+          onPickPalette={pickPalette}
         />
         <Work />
         <Projects />
