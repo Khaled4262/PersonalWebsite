@@ -31,6 +31,7 @@ npm run dev
 - `src/PersonalWebsite.css`: the original look
 - `src/neobrutalism.css`: the second look
 - `src/Signature.jsx`: the animated signature
+- `src/glassSphere.js`: the WebGL glass sphere over the projects
 - `public/theme-init.js`: applies the theme before the page paints
 - `scripts/prerender.js`: writes the page's content into the built `index.html`
 - `vercel.json`: security headers

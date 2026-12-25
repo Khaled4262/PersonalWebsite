@@ -378,171 +378,93 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 .stretch { display: block; }
 
-/* ---- Projects: a 3D carousel (see Projects in PersonalWebsite.jsx) ----
-   Eight slots on a ring, 45deg apart, seen from the front. Each card gets its
-   own perspective and is placed by angle (pushed back by the radius, turned,
-   then pushed out again), so the front card sits at its natural size. Cards
-   are layered by z-index rather than 3D sorting, which Chrome gets wrong for
-   cards whose edges touch. */
-/* The wheel stays inside the page column (the hero's width): the front card
-   is sized so the side cards end at the column edges, and anything that
-   turns past them is clipped there. On phones the column is too narrow for
-   side cards, so only the front card shows. */
-.carousel {
-  --card-w: min(376px, 47cqi);
-  --card-open-w: min(640px, 100cqi);
-  container-type: inline-size;
-  overflow-x: clip;
-  overflow-y: visible;
-}
-@media (max-width: 640px) {
-  .carousel { --card-w: 84cqi; }
-  .carousel-ring .project-card.is-side { opacity: 0; pointer-events: none; }
-}
+/* ---- Projects: a directory under glass (see Projects in PersonalWebsite.jsx
+   and glassSphere.js) ----
+   The same near-black panel in both themes. Everything is sized from the
+   panel's own width (cqi). The sphere reads the letters' positions and each
+   row's colour from here, so this file stays in charge of both. */
 .site { overflow-x: clip; }
-/* As tall as the identity card (its height comes from Hero in the JSX). */
-.carousel-stage {
+.prism {
   position: relative;
-  height: var(--id-card-h, 204px);
-  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-  display: grid;
-  justify-items: center;
-  touch-action: pan-y; /* vertical scrolling stays with the page, sideways swipes turn the ring */
+  container-type: inline-size;
+  border-radius: 18px;
+  background: #0b0b0e;
+  touch-action: pan-y; /* a finger moves the sphere sideways, the page still scrolls */
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.carousel-ring {
-  --r: calc(var(--card-w) / 2 / tan(22.5deg) + 18px);
-  position: absolute;
-  inset: 0;
+.prism-list { display: grid; grid-auto-rows: 1fr; list-style: none; margin: 0; padding: 0; }
+.prism-list li + li { border-top: 1px solid #26262b; }
+.site .prism h3 { height: 100%; font-weight: 900; }
+.prism-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqi;
+  width: 100%;
+  height: 100%;
+  min-height: max(12.5cqi, 60px);
+  padding: 0 5.6cqi 0 3.2cqi;
+  border: none;
+  background: none;
+  color: #f5f5f1;
+  font: inherit;
+  font-size: 10.2cqi;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* Opened, the front card grows to --card-open-w and to the height its details need. */
-.carousel-stage.is-open { height: max(var(--id-card-h, 204px), var(--open-h, 0px)); }
-.carousel-sizer { position: absolute; top: 0; left: 0; width: var(--card-open-w); height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
-.carousel-sizer .project-card { display: block; }
-.carousel-ring .project-card {
+/* Set wide, or squeezed if the name is long: --stretch comes from fitNames in the JSX. */
+.prism-name { display: inline-block; white-space: nowrap; transform: scaleX(var(--stretch, 1)); transform-origin: left; }
+.prism-arrow { flex: none; width: max(4cqi, 18px); height: max(4cqi, 18px); }
+@media (hover: hover) {
+  .prism-row:hover { color: var(--tint, #c9b5ff); }
+}
+.prism-row:active, .prism-row:focus-visible { color: var(--tint, #c9b5ff); }
+.site .prism-row:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; border-radius: 18px; }
+.prism-sphere {
   position: absolute;
   top: 0;
-  height: var(--id-card-h, 204px);
-  left: calc(50% - var(--card-w) / 2);
-  z-index: 1;
-  width: var(--card-w);
-  transform: perspective(1400px) translateZ(calc(var(--r) * -1)) rotateY(calc(var(--slot) * 45deg + var(--angle, 0deg)))
-    translateZ(var(--r));
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  opacity: 0;
+  left: 0;
   pointer-events: none;
-  transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, box-shadow 0.2s ease, background 0.15s ease,
-    color 0.15s ease;
-}
-.carousel-ring .project-card.open {
-  width: var(--card-open-w);
-  left: calc(50% - var(--card-open-w) / 2);
-  height: max(var(--id-card-h, 204px), var(--open-h, 0px));
-}
-/* The side cards step out of the way while one is open. */
-.carousel-stage.is-open .carousel-ring .project-card.is-side { opacity: 0; pointer-events: none; }
-.carousel-stage.is-dragging .project-card { transition: opacity 0.5s ease; }
-.carousel-stage.is-still .project-card { transition: none; }
-.carousel-ring .project-card.is-active { z-index: 3; opacity: 1; pointer-events: auto; }
-/* Side cards stay solid (no dots through them) but sink back under a veil of the page colour. */
-.carousel-ring .project-card.is-side { z-index: 2; opacity: 1; pointer-events: auto; }
-.carousel-ring .project-card::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--bg);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
+  will-change: transform;
 }
-.carousel-ring .project-card.is-side::after { opacity: 0.55; }
-.carousel-ring .project-card.is-side:hover::after { opacity: 0.35; }
+.prism-sphere.is-ready { opacity: 1; transition: opacity 0.6s ease; }
 
-/* Closed, every card is as tall as the identity card with the name in the
-   middle; open, the name moves to the top and the details show. The four grid
-   rows (space, header, details, space) animate between the two. */
-.project-card {
-  display: grid;
-  grid-template-rows: 1fr auto 0fr 1fr;
+/* A project's details, over the page. */
+.project-dialog {
+  width: min(640px, 100vw - 32px);
+  max-height: min(860px, 100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: none;
   border-radius: 20px;
   background: var(--bg-raised);
   color: var(--ink);
-  cursor: pointer;
-  overflow: hidden;
-  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, box-shadow 0.2s ease,
-    background 0.15s ease, color 0.15s ease;
+  overflow: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.35s allow-discrete, display 0.35s allow-discrete;
 }
-.project-card.open { grid-template-rows: 0fr auto 1fr 0fr; cursor: default; }
-/* Closed, a card is its project's picture with the title on a dark fade along
-   the bottom; opening it fades the picture out and the details in. */
-.project-card { position: relative; }
-.carousel-ring .project-card:has(.project-cover):not(.open) { grid-template-rows: 1fr auto 0fr 0fr; }
-.project-cover {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  border-radius: inherit;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+.project-dialog[open] { opacity: 1; transform: none; }
+.project-dialog::backdrop { background: rgba(6, 6, 9, 0.72); opacity: 0; transition: opacity 0.25s ease, overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+.project-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .project-dialog[open] { opacity: 0; transform: translateY(16px) scale(0.98); }
+  .project-dialog[open]::backdrop { opacity: 0; }
 }
-.project-card.open .project-cover { opacity: 0; }
-.project-card:has(.project-cover) .project-card-head { position: relative; z-index: 1; }
-.project-card:has(.project-cover):not(.open) .project-card-head {
-  align-items: flex-start;
-  text-align: left;
-  padding: 44px 20px 16px;
-  color: #fff;
-  background: linear-gradient(to top, rgba(10, 10, 14, 0.92) 0%, rgba(10, 10, 14, 0.75) 55%, rgba(10, 10, 14, 0) 100%);
-}
-.project-card:has(.project-cover):not(.open) .project-full { color: rgba(255, 255, 255, 0.82); }
-.project-card-body, .project-spacer { position: relative; z-index: 1; }
-/* Hovering a closed picture card zooms the picture a touch instead of filling it. */
-.project-card.is-active:has(.project-cover):not(.open):hover { background: var(--bg-raised); color: var(--ink); }
-.project-card.is-active:has(.project-cover):not(.open):hover .project-cover { transform: scale(1.04); }
-.project-card.is-active:has(.project-cover):not(.open):hover .project-full { color: rgba(255, 255, 255, 0.9); opacity: 1; }
-/* Hovering the closed front card fills it with the main colour, the same as
-   the buttons. An open card stays plain so its details are easy to read. */
-.project-card.is-active:not(.open):hover { background: var(--accent); color: var(--on-accent); }
-.project-card.is-active:not(.open):hover .project-full { color: inherit; opacity: 0.85; }
-.project-spacer { min-height: 0; }
-.project-card-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  padding: 22px 24px 18px;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  border-radius: inherit;
-}
-.project-card:not(.open) .project-card-head { align-items: center; text-align: center; }
-.project-card.open .project-card-head { padding: 16px 24px 10px; }
-.project-card-head:focus-visible { outline-offset: -3px; }
-/* Same type as the Work timeline: names like job titles, subtitles like company names. */
-.project-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.project-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 14px; }
+.site .project-dialog h3 { font-weight: 900; font-size: 24px; line-height: 1.2; letter-spacing: -0.05em; color: var(--ink); }
 .project-full { color: var(--ink-dim); font-size: 13.5px; }
-.project-card-body { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.25s ease; }
-.project-card.open .project-card-body { opacity: 1; transition-delay: 0.1s; }
-.project-card-body-inner { padding: 0 24px 18px; }
+.site .project-close { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: none; font: inherit; cursor: pointer; }
+.project-details { padding: 0 24px 22px; }
 .project-summary { font-size: 15px; margin: 0; }
-/* Project screenshot at the top of an open card. */
+/* Project screenshot at the top of the details. */
 .project-shot {
   display: block;
   width: 100%;
@@ -560,31 +482,8 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 /* The "</>" GitHub button: a round icon button like the link ones. */
 .site .project-link { margin-top: 12px; padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
 
-/* Dots under the ring. */
-.carousel-controls { display: flex; align-items: center; justify-content: center; margin-top: 16px; }
-.carousel-dots { display: flex; gap: 4px; }
-.carousel-dot {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-.carousel-dot::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: var(--line-bright);
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-.carousel-dot:hover::before { background: var(--ink-dim); }
-.carousel-dot.is-active::before { background: var(--accent); transform: scale(1.35); }
-
 @media (prefers-reduced-motion: reduce) {
-  .carousel-ring .project-card, .project-card, .project-card-body { transition: none; }
+  .prism-row, .prism-sphere.is-ready, .project-dialog, .project-dialog::backdrop { transition: none; }
 }
 
 .link-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; }
@@ -759,10 +658,10 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 
 /* Every button (Resume included, styled like the rest) gets an outline and
    underglow in the main colour, and a lime highlight glow on hover. */
-.theme-toggle, .icon-link, .site .resume-link, .project-card {
+.theme-toggle, .icon-link, .site .resume-link {
   box-shadow: 0 0 0 1.5px var(--accent), 0 6px 20px -4px rgba(var(--glow), 0.7);
 }
-.theme-toggle:hover, .icon-link:hover, .site .resume-link:hover, .project-card.is-active:hover, .project-card.open {
+.theme-toggle:hover, .icon-link:hover, .site .resume-link:hover, .project-dialog {
   box-shadow: 0 0 0 1.5px var(--highlight), 0 0 0 4px rgba(var(--glow), 0.35), 0 10px 28px -4px rgba(var(--highlight-glow), 0.55);
 }
 .site .copy-email.is-copied {
