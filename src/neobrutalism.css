@@ -1,52 +1,64 @@
-/* Neobrutalism page style, shown to half of first-time visitors and switched
-   on by its button on the identity card's back (see PAGE_STYLES in
-   PersonalWebsite.jsx). Loaded after PersonalWebsite.css and scoped to
-   :root[data-style="neo"], so the original look is untouched.
+/* The site's look: Neobrutalism, in two colour sets that the button on the
+   identity card's back switches between (PALETTES in PersonalWebsite.jsx):
+   - "mono", where every visit starts: black and white only
+   - "color": flat, saturated blocks (the last section of this file)
+   Loaded after PersonalWebsite.css, which has the layout. Every selector starts
+   with :root[data-palette] so it outranks the plain rules there.
 
    The rules of the look:
-   - two colours only: ink (--k) and paper (--w). The light theme is black on
+   - mono has two colours only: ink (--k) and paper (--w). The light theme is black on
      white, the dark theme is white on black. No grays, tints or gradients
    - importance comes from inversion. Solid blocks (ink background, paper text)
      are the name card's front, section titles, Resume, the current job, the
      header of a project's details; everything else is paper
    - every block has the same 3px solid ink border (--nb-line)
    - every block has a hard shadow down-right, no blur: 4px of ink on paper
-     blocks; on solid ones 3px of paper, then ink out to 6px, so the shadow
+     blocks; on mono's solid ones 3px of paper, then ink out to 6px, so the shadow
      doesn't merge with the block
    - pressing something pushes it into its own shadow
-   - photos, logos, screenshots and the project directory keep their full
-     colour, the only colour on the page. Logo tiles and the QR code stay on #fff in both themes
+   - photos, logos and screenshots keep their full colour. In mono, only the
+     glass sphere and the project names' hover colours join them. Logo tiles and
+     the QR code stay on #fff everywhere
    - the focus ring is dashed and stands off the block, so it can't be mistaken
      for a border */
 
-:root[data-style="neo"][data-theme="light"] { --k: #000; --w: #fff; color-scheme: light; }
-:root[data-style="neo"][data-theme="dark"] { --k: #fff; --w: #000; color-scheme: dark; }
+/* --panel, --rule, --name: the project directory's ground, dividers and names.
+   The glass sphere reads them from the page, so it always matches. */
+:root[data-palette="mono"][data-theme="dark"] {
+  --k: #fff; --w: #000;
+  --panel: #0b0b0e; --rule: #26262b; --name: #f5f5f1;
+  color-scheme: dark;
+}
+:root[data-palette="mono"][data-theme="light"] {
+  --k: #000; --w: #fff;
+  --panel: #fff; --rule: #d9d9de; --name: #000;
+  color-scheme: light;
+}
 
-:root[data-style="neo"] {
+:root[data-palette] {
   --nb-line: 3px solid var(--k);
   --nb-r: 8px;
+  --on-solid: var(--w); /* text on a solid block */
 
   --bg: var(--w);
   --bg-raised: var(--w);
   --ink: var(--k);
   --ink-dim: var(--k);
-  --line: var(--k);
   --line-bright: var(--k);
   --accent: var(--k);
-  --accent-dim: var(--k);
   --on-accent: var(--w);
   --highlight: var(--k);
   --initials: #000; /* on the white logo tiles */
 }
 
-:root[data-style="neo"] .site ::selection { background: var(--k); color: var(--w); }
-/* On a solid block the selection is the other way round, or it wouldn't show. */
-:root[data-style="neo"] .site :is(.hero-tagline, .section-title, .is-current) ::selection,
-:root[data-style="neo"] .site .hero-tagline::selection { background: var(--w); color: var(--k); }
+:root[data-palette] .site ::selection { background: var(--k); color: var(--w); }
+/* On a mono solid block the selection is the other way round, or it wouldn't show. */
+:root[data-palette="mono"] .site :is(.hero-tagline, .section-title, .is-current) ::selection,
+:root[data-palette="mono"] .site .hero-tagline::selection { background: var(--w); color: var(--k); }
 
 /* The wallpaper: the same grid of dots, solid and even from edge to edge
    (the radial-gradient only draws hard-edged circles). */
-:root[data-style="neo"] .site::before {
+:root[data-palette] .site::before {
   background-image: radial-gradient(circle, var(--k) 1.2px, transparent 1.4px);
   background-size: 22px 22px;
   background-position: center top;
@@ -54,7 +66,7 @@
   mask-image: none;
 }
 /* The bubble becomes a flat ball. */
-:root[data-style="neo"] .bubble {
+:root[data-palette] .bubble {
   left: -13px;
   top: -13px;
   width: 26px;
@@ -66,8 +78,8 @@
 }
 
 /* ---- Type: chunky display headings, sturdier body text ---- */
-:root[data-style="neo"] .site { font-weight: 500; }
-:root[data-style="neo"] .site .section-title {
+:root[data-palette] .site { font-weight: 500; }
+:root[data-palette] .site .section-title {
   font-weight: 900;
   font-size: 30px;
   line-height: 1.15;
@@ -77,8 +89,8 @@
 /* ---- Blocks ----
    Each block carries its own set of shadows: at rest, hovered, pressed, and
    pressed with reduced motion. */
-:root[data-style="neo"] :is(.photo-circle, .id-face, .id-qr, .id-time, .tl-job, .company-logo, .prism, .project-dialog, .project-shot, .tech-tag, .theme-toggle, .icon-link, .flip-btn),
-:root[data-style="neo"] :is(.section-title, .tl-label) .wall {
+:root[data-palette] :is(.photo-circle, .id-face, .id-qr, .id-time, .tl-job, .company-logo, .prism, .project-dialog, .project-shot, .tech-tag, .theme-toggle, .icon-link, .flip-btn),
+:root[data-palette] :is(.section-title, .tl-label) .wall {
   --nb-shadow: 4px 4px 0 var(--k);
   --nb-shadow-hover: 2px 2px 0 var(--k);
   --nb-shadow-press: 0 0 0 var(--k);
@@ -87,31 +99,30 @@
   border-radius: var(--nb-r);
   box-shadow: var(--nb-shadow);
 }
-/* Solid blocks, and in the dark theme the tiles that stay white
-   and in the light one the near-black project directory. */
-:root[data-style="neo"] :is(.id-front, .section-title .wall, .resume-link, .tl-job.is-current),
-:root[data-style="neo"][data-theme="light"] .prism,
-:root[data-style="neo"][data-theme="dark"] :is(.id-qr, .company-logo.is-link) {
+/* Mono's solid blocks, and in its dark theme the tiles that stay white. */
+:root[data-palette="mono"] :is(.id-front, .section-title .wall, .resume-link, .tl-job.is-current),
+:root[data-palette="mono"][data-theme="dark"] :is(.id-qr, .company-logo.is-link) {
   --nb-shadow: 3px 3px 0 var(--w), 6px 6px 0 var(--k);
   --nb-shadow-hover: 1px 1px 0 var(--w), 4px 4px 0 var(--k);
   --nb-shadow-press: 0 0 0 var(--w), 0 0 0 var(--k);
   --nb-shadow-still: inset 4px 4px 0 var(--w);
 }
-:root[data-style="neo"] :is(.id-front, .section-title .wall, .tl-job.is-current) {
-  --ink-dim: var(--w);
-  --accent: var(--w);
+:root[data-palette] :is(.id-front, .section-title .wall, .tl-job.is-current) {
+  --ink-dim: var(--on-solid);
+  --accent: var(--on-solid);
   background: var(--k);
-  color: var(--w);
+  color: var(--on-solid);
 }
 /* Text on the wallpaper turns into labels; inside a block it is just text. */
-:root[data-style="neo"] .wall { background: none; padding: 0; margin: 0; }
-:root[data-style="neo"] :is(.section-title, .tl-label) .wall { display: inline-block; }
-:root[data-style="neo"] .section-title .wall { padding: 6px 16px 8px; transform: rotate(-2deg); }
-:root[data-style="neo"] .tl-label .wall { background: var(--w); padding: 2px 10px; }
+:root[data-palette] .wall { background: none; padding: 0; margin: 0; }
+:root[data-palette] :is(.section-title, .tl-label) .wall { display: inline-block; }
+:root[data-palette] .section-title .wall { padding: 6px 16px 8px; transform: rotate(-2deg); }
+:root[data-palette] .tl-label .wall { background: var(--w); padding: 2px 10px; }
 
 /* ---- Identity card ---- */
-:root[data-style="neo"] .photo-circle { transform: rotate(-3deg); background: var(--w); }
-:root[data-style="neo"] .neo-sticker {
+:root[data-palette] .photo-circle { transform: rotate(-3deg); background: var(--k); }
+:root[data-palette] .photo-fallback { color: var(--w); }
+:root[data-palette] .neo-sticker {
   position: absolute;
   right: -22px;
   bottom: -20px;
@@ -121,123 +132,169 @@
   pointer-events: none;
   fill: var(--k);
 }
-:root[data-style="neo"] .neo-sticker-face { fill: var(--w); stroke: var(--k); stroke-width: 3; stroke-linejoin: round; }
-:root[data-style="neo"] .neo-sticker-smile { fill: none; stroke: var(--k); stroke-width: 3; stroke-linecap: round; }
+:root[data-palette] .neo-sticker-face { fill: var(--w); stroke: var(--k); stroke-width: 3; stroke-linejoin: round; }
+:root[data-palette] .neo-sticker-smile { fill: none; stroke: var(--k); stroke-width: 3; stroke-linecap: round; }
 
-:root[data-style="neo"] .id-back { background: var(--w); }
-:root[data-style="neo"] .id-face { padding: 17px calc(var(--face-x, 26px) - 3px); }
-:root[data-style="neo"] .hero-tagline { font-weight: 600; }
-:root[data-style="neo"] .fact-row { font-weight: 700; }
-:root[data-style="neo"] .fact-row > span,
-:root[data-style="neo"] .fact-row > span:first-child {
+:root[data-palette] .id-back { background: var(--w); }
+:root[data-palette] .id-face { padding: 17px calc(var(--face-x, 26px) - 3px); }
+:root[data-palette] .hero-tagline { font-weight: 600; }
+:root[data-palette] .fact-row { font-weight: 700; }
+:root[data-palette] .fact-row > span,
+:root[data-palette] .fact-row > span:first-child {
   padding: 2px 10px;
   border: var(--nb-line);
   border-radius: var(--nb-r);
   background: var(--w);
   color: var(--k);
 }
-:root[data-style="neo"] .id-time { padding: 6px 12px 8px; background: var(--w); }
-:root[data-style="neo"] .id-time-label { font-weight: 700; }
-:root[data-style="neo"] .id-time-value { font-weight: 700; font-size: 22px; }
-:root[data-style="neo"] .id-qr { box-sizing: border-box; background: #fff; }
+:root[data-palette] .id-time { padding: 6px 12px 8px; background: var(--w); }
+:root[data-palette] .id-time-label { font-weight: 700; }
+:root[data-palette] .id-time-value { font-weight: 700; font-size: 22px; }
+:root[data-palette] .id-qr { box-sizing: border-box; background: #fff; }
 
 /* ---- Work ---- */
-:root[data-style="neo"] .timeline::before { left: 34px; width: 3px; border-radius: 0; background: var(--k); }
-:root[data-style="neo"] .tl-label { margin-left: 0; margin-bottom: 12px; }
-:root[data-style="neo"] .tl-list { gap: 16px; margin-bottom: 20px; }
-:root[data-style="neo"] .tl-list:last-child { margin-bottom: 0; }
-:root[data-style="neo"] .tl-label { position: relative; }
-:root[data-style="neo"] .tl-job { padding: 10px 16px 10px 10px; }
-:root[data-style="neo"] .tl-job:not(.is-current) { background: var(--w); }
-:root[data-style="neo"] .tl-role { font-weight: 700; }
-:root[data-style="neo"] .company-logo:not(.is-link) { box-shadow: none; }
+:root[data-palette] .timeline::before { left: 34px; width: 3px; border-radius: 0; background: var(--k); }
+:root[data-palette] .tl-label { margin-left: 0; margin-bottom: 12px; }
+:root[data-palette] .tl-list { gap: 16px; margin-bottom: 20px; }
+:root[data-palette] .tl-list:last-child { margin-bottom: 0; }
+:root[data-palette] .tl-label { position: relative; }
+:root[data-palette] .tl-job { padding: 10px 16px 10px 10px; }
+:root[data-palette] .tl-job:not(.is-current) { background: var(--w); }
+:root[data-palette] .tl-role { font-weight: 700; }
+:root[data-palette] .company-logo:not(.is-link) { box-shadow: none; }
 
 /* ---- Projects ---- */
-/* The directory keeps its own look in both themes (near-black panel, pastel
-   rows, glass sphere) and its radius, framed like every other block. */
-:root[data-style="neo"] .prism { border-radius: 18px; }
-:root[data-style="neo"] .project-dialog-head {
-  --ink: var(--w);
-  --ink-dim: var(--w);
+/* The directory keeps its own radius. A name's hover colour is its project's
+   accent: the pastel on black, the deep one on white. */
+:root[data-palette] .prism { border-radius: 18px; }
+:root[data-palette="mono"][data-theme="light"] .prism-row { --name-hover: var(--tint-deep); }
+:root[data-palette] .project-dialog-head {
+  --ink: var(--on-solid);
+  --ink-dim: var(--on-solid);
   padding: 14px 21px;
   margin-bottom: 18px;
   border-bottom: var(--nb-line);
   background: var(--k);
-  color: var(--w);
+  color: var(--on-solid);
 }
-:root[data-style="neo"] .project-details { padding: 0 25px 22px 21px; }
-:root[data-style="neo"] .project-shot { margin: 0 0 18px; box-sizing: border-box; }
-:root[data-style="neo"] .tech-tags { gap: 10px; }
-:root[data-style="neo"] .tech-tag { background: var(--w); font-weight: 700; padding: 3px 10px; box-shadow: none; }
+:root[data-palette] .project-details { padding: 0 25px 22px 21px; }
+:root[data-palette] .project-shot { margin: 0 0 18px; box-sizing: border-box; }
+:root[data-palette] .tech-tags { gap: 10px; }
+:root[data-palette] .tech-tag { background: var(--w); font-weight: 700; padding: 3px 10px; box-shadow: none; }
 
 /* ---- Buttons ---- */
 /* All paper, except Resume. */
-:root[data-style="neo"] .site .icon-link { color: var(--k); background: var(--w); }
-:root[data-style="neo"] .site .link-row .resume-link { color: var(--w); background: var(--k); font-weight: 700; }
-:root[data-style="neo"] .link-row { gap: 14px; }
+:root[data-palette] .site .icon-link { color: var(--k); background: var(--w); }
+:root[data-palette] .site .link-row .resume-link { color: var(--on-solid); background: var(--k); font-weight: 700; }
+:root[data-palette] .link-row { gap: 14px; }
 
 /* The theme button: the row inside is lined up with the outer edge, and
    the knob is a paper block whose outline slides across. */
-:root[data-style="neo"] .toggle-row { top: -3px; right: -3px; }
-:root[data-style="neo"] .theme-toggle.is-turned .toggle-row { right: auto; left: -3px; }
-:root[data-style="neo"] .toggle-knob { border-radius: 0; background: var(--w); box-shadow: 0 0 0 3px var(--k); }
-:root[data-style="neo"] .toggle-slot.is-on { color: var(--k); }
+:root[data-palette] .toggle-row { top: -3px; right: -3px; }
+:root[data-palette] .theme-toggle.is-turned .toggle-row { right: auto; left: -3px; }
+:root[data-palette] .toggle-knob { border-radius: 0; background: var(--w); box-shadow: 0 0 0 3px var(--k); }
+:root[data-palette] .toggle-slot.is-on { color: var(--k); }
 /* The colours swap at once: a fade between black and white would pass through gray. */
-:root[data-style="neo"] :is(.toggle-slot, .toggle-knob) { transition-property: none; }
-:root[data-style="neo"] .theme-toggle.is-slide .toggle-knob { transition-property: left; }
-:root[data-style="neo"] .flip-btn { background: var(--w); color: var(--k); font-weight: 700; }
+:root[data-palette] :is(.toggle-slot, .toggle-knob) { transition-property: none; }
+:root[data-palette] .theme-toggle.is-slide .toggle-knob { transition-property: left; }
+:root[data-palette] .flip-btn { background: var(--w); color: var(--k); font-weight: 700; }
 
 /* ---- Press: hovering starts the move, pressing pushes the block all the way
    into its shadow. ---- */
-:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn) {
+:root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn) {
   transform: none;
   transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, width var(--step, 230ms) cubic-bezier(0.3, 0.7, 0.3, 1),
     translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover {
+  :root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover {
     transform: translate(2px, 2px);
     box-shadow: var(--nb-shadow-hover);
   }
 }
-:root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active {
+:root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active {
   transform: translate(4px, 4px);
   box-shadow: var(--nb-shadow-press);
 }
 
 /* ---- Keyboard focus: a dashed ring outside the border and its shadow. On a
-   solid block it is paper, so it shows. ---- */
-:root[data-style="neo"] .site :focus-visible { outline: 3px dashed var(--k); outline-offset: 5px; }
-:root[data-style="neo"] .site :is(.id-front, .is-current, .project-dialog-head) :focus-visible { outline-color: var(--w); }
-/* The directory is black in both themes, so a row's ring takes the row's own colour. */
-:root[data-style="neo"] .site .prism-row:focus-visible { outline-color: currentColor; outline-offset: -10px; }
+   mono solid block it is paper, so it shows. ---- */
+:root[data-palette] .site :focus-visible { outline: 3px dashed var(--k); outline-offset: 5px; }
+:root[data-palette="mono"] .site :is(.id-front, .is-current, .project-dialog-head) :focus-visible { outline-color: var(--w); }
+/* A row's ring takes the row's own colour. */
+:root[data-palette] .site .prism-row:focus-visible { outline-color: currentColor; outline-offset: -10px; }
 
 /* ---- Reduced motion: nothing moves or eases. A press shows as the outer
    shadow flipping to the inside instead. ---- */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn),
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):is(:hover, :active) {
+  :root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn),
+  :root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):is(:hover, :active) {
     transform: none;
     transition: none;
   }
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
-  :root[data-style="neo"] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active { box-shadow: var(--nb-shadow-still); }
+  :root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):hover { box-shadow: var(--nb-shadow); }
+  :root[data-palette] .site :is(.icon-link, .theme-toggle, .company-logo.is-link, .flip-btn):active { box-shadow: var(--nb-shadow-still); }
 }
 
 /* The icon buttons are one size, as tall as Resume. */
 @media (min-width: 481px) {
-  :root[data-style="neo"] .id-back-actions { gap: 14px; }
-  :root[data-style="neo"] .site .link-row .icon-link:not(.resume-link) { width: 52px; height: 52px; padding: 0; }
+  :root[data-palette] .id-back-actions { gap: 14px; }
+  :root[data-palette] .site .link-row .icon-link:not(.resume-link) { width: 52px; height: 52px; padding: 0; }
 }
 
 /* ---- Phones ---- */
 @media (max-width: 700px) {
-  :root[data-style="neo"] .hero { gap: 26px; }
+  :root[data-palette] .hero { gap: 26px; }
 }
 @media (max-width: 480px) {
-  :root[data-style="neo"] .link-row { gap: 10px; }
-  :root[data-style="neo"] .site .hero-links .resume-link { padding: 0 13px; }
-  :root[data-style="neo"] .id-back-actions { gap: 8px; }
-  :root[data-style="neo"] .id-time { padding: 4px 8px 6px; }
-  :root[data-style="neo"] .id-time-value { font-size: 18px; }
+  :root[data-palette] .link-row { gap: 10px; }
+  :root[data-palette] .site .hero-links .resume-link { padding: 0 13px; }
+  :root[data-palette] .id-back-actions { gap: 8px; }
+  :root[data-palette] .id-time { padding: 4px 8px 6px; }
+  :root[data-palette] .id-time-value { font-size: 18px; }
 }
+
+/* ---- The colour palette ----
+   Black ink on white in both themes, with flat blocks of colour; the theme
+   button swaps the set. All text is black, at least 5.9:1 on every colour. */
+:root[data-palette="color"] {
+  --k: #000;
+  --w: #fff;
+  --on-solid: #000;
+  --panel: var(--nb-lead);
+  --rule: #000;
+  --name: #000;
+  color-scheme: light;
+}
+/* Dark: led by violet and lime. */
+:root[data-palette="color"][data-theme="dark"] {
+  --nb-lead: #a16bff;
+  --nb-a: #c6ff00;
+  --nb-b: #ffd91a;
+  --nb-c: #ff8ac6;
+}
+/* Light: led by pink, with yellow. */
+:root[data-palette="color"][data-theme="light"] {
+  --nb-lead: #ff2d87;
+  --nb-a: #ffd91a;
+  --nb-b: #c6ff00;
+  --nb-c: #5ccbff;
+}
+:root[data-palette="color"] :is(.bubble, .section-title .wall, .toggle-knob) { background: var(--nb-lead); }
+:root[data-palette="color"] :is(.tl-label .wall, .id-front) { background: var(--nb-a); }
+:root[data-palette="color"] .id-back { background: var(--nb-b); }
+:root[data-palette="color"] .neo-sticker-face { fill: var(--nb-b); }
+:root[data-palette="color"] :is(.tl-job.is-current, .tech-tag) { background: var(--nb-c); }
+:root[data-palette="color"] .project-dialog-head { background: var(--tint, var(--nb-b)); }
+:root[data-palette="color"] .prism-row { --name-hover: #fff; }
+/* A flat colour for each button. */
+:root[data-palette="color"] .site .link-row .icon-link:nth-child(3n + 2) { background: var(--nb-a); }
+:root[data-palette="color"] .site .link-row .icon-link:nth-child(3n) { background: var(--nb-c); }
+:root[data-palette="color"] .site .link-row .icon-link:nth-child(3n + 4) { background: var(--nb-b); }
+:root[data-palette="color"] .site .link-row .resume-link { background: var(--nb-lead); }
+:root[data-palette="color"] .site .project-link { background: var(--nb-a); }
+:root[data-palette="color"] .site .chess-link { background: var(--nb-c); }
+:root[data-palette="color"] .site .palette-btn { background: var(--nb-lead); }
+/* A solid blue ring, so it can't be mistaken for a border. */
+:root[data-palette="color"] .site :focus-visible { outline: 4px solid #1238ff; }
+:root[data-palette="color"] .site .prism-row:focus-visible { outline: 4px solid currentColor; }
