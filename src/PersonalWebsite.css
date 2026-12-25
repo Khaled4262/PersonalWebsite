@@ -400,6 +400,9 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .site .project-close { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: none; font: inherit; cursor: pointer; }
 .project-details { padding: 0 24px 22px; }
 .project-summary { font-size: 15px; margin: 0; }
+/* Stands in for the details of a project that isn't out yet. */
+.project-dialog-head:not(:has(.project-full)) { align-items: center; }
+.project-soon { margin: 0; padding: 40px 24px 58px; font-size: clamp(28px, 8vw, 44px); font-weight: 900; line-height: 1.1; letter-spacing: -0.05em; text-align: center; }
 /* Project screenshot at the top of the details. */
 .project-shot {
   display: block;
