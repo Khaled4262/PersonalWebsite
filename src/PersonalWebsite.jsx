@@ -474,7 +474,7 @@ function ChessButton() {
 // stylesheet scoped to :root[data-style="<id>"] (see neobrutalism.css).
 const PAGE_STYLES = [
   { id: "original", label: "Original", Icon: Grip, modes: { dark: "dark mode", light: "light mode" } },
-  { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "violet and lime colours", light: "pink and yellow colours" } },
+  { id: "neo", label: "Neobrutalism", Icon: NeoSquare, modes: { dark: "white on black", light: "black on white" } },
 ];
 
 // Shows the look it switches to.
