@@ -89,19 +89,8 @@ const WORK = {
 };
 
 // accent: the pastel its row turns in the directory; accentDeep: the same on white.
+// soon: not out yet; its dialog says "Coming Soon!" and needs no other details.
 const PROJECTS = [
-  {
-    id: "nadtfe",
-    name: "NADTFE",
-    accent: "#c9b5ff",
-    accentDeep: "#6b3fd4",
-    full: "Network Anomaly Detection & Threat Forecasting Engine",
-    summary:
-      "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
-    tech: ["Machine Learning", "Python", "Docker", "AWS"],
-    link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
-    shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
-  },
   {
     id: "gitwall",
     name: "gitwall",
@@ -115,16 +104,23 @@ const PROJECTS = [
     shot: { file: "gitwall", sizes: [640, 840], w: 840, h: 700, alt: "gitwall's window, choosing a live wallpaper for each display" },
   },
   {
-    id: "githealth",
-    name: "githealth",
-    accent: "#9cf0c2",
-    accentDeep: "#0a7a48",
-    full: "GitHub-style habit tracker with streaks and a browser extension",
+    id: "nadtfe",
+    name: "NADTFE",
+    accent: "#c9b5ff",
+    accentDeep: "#6b3fd4",
+    full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
-      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
-    tech: ["React", "JavaScript", "Browser Extension"],
-    link: "https://github.com/Khaled4262/githealth",
-    shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
+      "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
+    tech: ["Machine Learning", "Python", "Docker", "AWS"],
+    link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
+    shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
+  },
+  {
+    id: "iron-archive",
+    name: "Iron Archive",
+    accent: "#ffe08a",
+    accentDeep: "#8a6400",
+    soon: true,
   },
   {
     id: "gradevault",
@@ -137,6 +133,18 @@ const PROJECTS = [
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
     shot: { file: "gradevault", sizes: [640, 1280], w: 1280, h: 592, alt: "GradeVault's admin panel listing users with their roles and status" },
+  },
+  {
+    id: "githealth",
+    name: "githealth",
+    accent: "#9cf0c2",
+    accentDeep: "#0a7a48",
+    full: "GitHub-style habit tracker with streaks and a browser extension",
+    summary:
+      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
+    tech: ["React", "JavaScript", "Browser Extension"],
+    link: "https://github.com/Khaled4262/githealth",
+    shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
   },
 ];
 
@@ -779,13 +787,13 @@ function ProjectDialog({ p, onClose }) {
         <div className="project-dialog-head">
           <div>
             <h3 id={titleId}>{p.name}</h3>
-            <p className="project-full">{num(p.full)}</p>
+            {p.full && <p className="project-full">{num(p.full)}</p>}
           </div>
           <button type="button" className="icon-link project-close" aria-label="Close" onClick={(e) => e.currentTarget.closest("dialog").close()}>
             <X size={20} strokeWidth={2.4} />
           </button>
         </div>
-        <ProjectDetails p={p} />
+        {p.soon ? <p className="project-soon">Coming Soon!</p> : <ProjectDetails p={p} />}
       </div>
     </dialog>
   );
