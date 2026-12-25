@@ -1,3 +1,3 @@
 ## Live Demo
 
-[View Live Site](https://khaledaltamimi.com)
+[Visit khaledaltamimi.com](https://khaledaltamimi.com)
