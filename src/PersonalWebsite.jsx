@@ -99,7 +99,7 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "An open-source live wallpaper player for Windows 10 and 11. It plays shaders, animated scenes, web pages, videos and pictures behind the desktop icons, a different one on each monitor if you like. Three wallpapers come built in: koi that swim away from your mouse, a motherboard that reacts to your PC's load, and a record player that shows the song playing. It pauses itself behind full-screen apps and on battery, and web wallpapers stay offline until you allow them. A 2 MB portable download with no installer.",
+      "An open-source live wallpaper player for Windows 10 and 11. It plays shaders, web pages, videos and pictures behind your desktop icons, and each monitor can have its own. It's 2 MB with no installer, comes with 3 wallpapers, and pauses on battery or when an app is full screen.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
@@ -112,7 +112,7 @@ const PROJECTS = [
     accentDeep: "#6b3fd4",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
-      "Decides whether a network connection is an attack, and shows how it got there. 100 decision trees vote on whether it looks like an attack they know, and a second check asks whether it looks like normal traffic at all, so new kinds of attack can still raise the alarm. Together they caught 91.8% of the attacks in the NSL-KDD test set, up from 60.8% with the trees alone, while flagging 9.1% of normal traffic. In the live demo you can follow every tree's path, or change any value and score the connection again.",
+      "Checks if a network connection is an attack and shows you why. 100 decision trees vote, and a second model checks if it looks like normal traffic. On 22,544 test connections from the NSL-KDD dataset, it caught 91.8% of attacks (60.8% with the trees alone) and wrongly flagged 9.1% of normal traffic.",
     tech: ["Machine Learning", "Python", "scikit-learn", "FastAPI", "React", "Docker"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
     action: { label: "Live demo", url: "https://nadtfe.khaledaltamimi.com/" },
@@ -130,9 +130,9 @@ const PROJECTS = [
     name: "GradeVault",
     accent: "#ffc09c",
     accentDeep: "#b04a0c",
-    full: "Secure grading platform.",
+    full: "Secure grading platform",
     summary:
-      "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
+      "A grading app for students, teachers and admins, built by a team of 4. I led the front end. Its security controls cover 9 CWEs: 5 wrong passwords lock the login for 30 seconds, 15 minutes of inactivity logs you out, and students can only see their own grades.",
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
     shot: { file: "gradevault", sizes: [640, 1280], w: 1280, h: 592, alt: "GradeVault's admin panel listing users with their roles and status" },
@@ -144,7 +144,7 @@ const PROJECTS = [
     accentDeep: "#0a7a48",
     full: "GitHub-style habit tracker with streaks and a browser extension",
     summary:
-      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
+      "A GitHub contribution graph for your health. Hold the square to lock in your day, build streaks and see your last 12 months in one place. It also tracks your bench press and deadlift PRs. Works as a web app or a Chrome/Edge extension, with no account, and your data stays in your browser.",
     tech: ["React", "JavaScript", "Browser Extension"],
     link: "https://github.com/Khaled4262/githealth",
     shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
