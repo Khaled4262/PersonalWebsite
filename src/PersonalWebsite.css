@@ -418,7 +418,10 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tech-tag { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line-bright); border-radius: 3px; color: var(--ink-dim); background: var(--bg); }
 /* The "</>" GitHub button: a round icon button like the link ones. */
-.site .project-link { margin-top: 12px; padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+.project-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
+.site .project-link { padding: 0; min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+/* The labelled link beside it: latest release, live demo. */
+.site .project-action { min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .prism-row, .prism-sphere.is-ready, .project-dialog, .project-dialog::backdrop { transition: none; }
@@ -591,22 +594,4 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 .odometer.is-rolled .odo-strip { transform: translateY(calc((10 + var(--d)) * -1.25em)); }
 @media (prefers-reduced-motion: reduce) {
   .odo-strip { transition: none; transform: translateY(calc((10 + var(--d)) * -1.25em)); }
-}
-
-/* ---- Bubble (see Bubble in PersonalWebsite.jsx) ----
-   A flat ball on the wallpaper layer, under the content. */
-.bubble {
-  position: fixed;
-  left: -7px;
-  top: -7px;
-  z-index: -1;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  pointer-events: none;
-  visibility: hidden; /* until the script starts moving it */
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bubble { display: none; }
 }

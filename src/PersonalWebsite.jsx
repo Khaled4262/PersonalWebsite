@@ -89,6 +89,7 @@ const WORK = {
 };
 
 // accent: the pastel its row turns in the directory; accentDeep: the same on white.
+// action: optional; a second, labelled link beside the GitHub button.
 // soon: not out yet; its dialog says "Coming Soon!" and needs no other details.
 const PROJECTS = [
   {
@@ -98,10 +99,11 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "A free live wallpaper player for Windows 10 and 11 that plays shaders, animated scenes, web pages and videos behind the desktop icons, one per monitor. Shaders and scenes draw on the GPU, wallpapers react to music and system load, and it pauses itself behind full-screen apps or on battery, all in a 2 MB download.",
+      "A free live wallpaper player for Windows 10 and 11. It plays shaders, animated scenes, web pages, videos and pictures behind the desktop icons, a different one on each monitor if you like. Three wallpapers come built in: koi that swim away from your mouse, a motherboard that reacts to your PC's load, and a record player that shows the song playing. It pauses itself behind full-screen apps and on battery, and web wallpapers stay offline until you allow them. A 2 MB portable download with no installer.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
-    shot: { file: "gitwall", sizes: [640, 840], w: 840, h: 700, alt: "gitwall's window, choosing a live wallpaper for each display" },
+    action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
+    shot: { file: "gitwall", themed: true, sizes: [640, 1280], w: 1280, h: 853, alt: "gitwall's control panel: a model of two displays playing Koi Pond and Vinyl, with the wallpapers below and Vinyl's settings beside" },
   },
   {
     id: "nadtfe",
@@ -110,10 +112,11 @@ const PROJECTS = [
     accentDeep: "#6b3fd4",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
-      "A machine learning system for detecting network intrusions and anomalous traffic patterns. Built with scikit-learn, FastAPI, React, Docker, and deployed on AWS EC2 with automated CI/CD pipelines.",
-    tech: ["Machine Learning", "Python", "Docker", "AWS"],
+      "Decides whether a network connection is an attack, and shows how it got there. 100 decision trees vote on whether it looks like an attack they know, and a second check asks whether it looks like normal traffic at all, so new kinds of attack can still raise the alarm. Together they caught 91.8% of the attacks in the NSL-KDD test set, up from 60.8% with the trees alone, while flagging 9.1% of normal traffic. In the live demo you can follow every tree's path, or change any value and score the connection again.",
+    tech: ["Machine Learning", "Python", "scikit-learn", "FastAPI", "React", "Docker"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
-    shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 627, alt: "NADTFE flagging a connection as an attack, with its recent predictions" },
+    action: { label: "Live demo", url: "https://nadtfe.khaledaltamimi.com/" },
+    shot: { file: "nadtfe", sizes: [640, 1280], w: 1280, h: 800, alt: "NADTFE's dashboard on a close call: the paths of 100 decision trees, 60 ending at attack and 40 at normal" },
   },
   {
     id: "iron-archive",
@@ -465,11 +468,13 @@ function ChessButton() {
 }
 
 // ---- Colours ---------------------------------------------------------------
-// Two palettes; the button on the card's back switches between them, and the
-// light/dark button swaps the colours within each. modes says what that button
+// Two palettes. The button on the card's back that switches between them is
+// hidden for now, so visitors only get the first; set SHOW_PALETTE_BUTTON to
+// true to bring it back. The light/dark button swaps the colours within each. modes says what that button
 // switches to, for screen readers. Nothing is saved: every visit starts on
 // white on black (the data attributes on <html> in index.html, matching the
 // first entry here). The colours themselves are in neobrutalism.css.
+const SHOW_PALETTE_BUTTON = false;
 const PALETTES = [
   { id: "mono", label: "Black & white", name: "black and white", Icon: Contrast, modes: { dark: "white on black", light: "black on white" } },
   { id: "color", label: "Color", name: "the color palette", Icon: Palette, modes: { dark: "violet and lime colors", light: "pink and yellow colors" } },
@@ -549,7 +554,7 @@ function HeroLinks() {
 }
 
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time, the palette button and the Chess.com button. Click the
+// the local time and the Chess.com button. Click the
 // flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
 const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
 
@@ -641,7 +646,7 @@ function Hero({ theme, onToggleTheme, palette, onPickPalette }) {
             <div className="id-back-side">
               <LocalTime />
               <div className="id-back-actions">
-                <PaletteButton palette={palette} onPick={onPickPalette} />
+                {SHOW_PALETTE_BUTTON && <PaletteButton palette={palette} onPick={onPickPalette} />}
                 <ChessButton />
               </div>
             </div>
@@ -753,7 +758,7 @@ function ProjectDetails({ p }) {
       {p.shot && <ProjectShot shot={p.shot} />}
       <p className="project-summary">{num(p.summary)}</p>
       <TechTags tech={p.tech} />
-      {p.link && (
+      <div className="project-links">
         <a
           className="icon-link project-link"
           href={p.link}
@@ -764,7 +769,13 @@ function ProjectDetails({ p }) {
         >
           <CodeXml size={20} strokeWidth={2.4} />
         </a>
-      )}
+        {p.action && (
+          <a className="icon-link project-action" href={p.action.url} target="_blank" rel="noopener noreferrer">
+            {p.action.label}
+            <span className="visually-hidden"> of {p.name} (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
     </div>
   );
 }
@@ -1117,120 +1128,6 @@ function useMagnetic() {
   }, []);
 }
 
-// ---- Bubble -----------------------------------------------------------
-// A small glowing bubble in the main colour drifts slowly over the dotted
-// wallpaper and darts away when the mouse (or a finger) comes close, then
-// calms down and wanders again. It sits on the dot layer, under the content,
-// and is moved with element.style (allowed by the CSP, unlike inline styles).
-// Hidden for reduced motion.
-
-const BUBBLE_FLEE_PX = 150; // how close the pointer can get before it runs
-const BUBBLE_WANDER = 28; // px/s cruising speed
-const BUBBLE_MAX = 520; // px/s top speed while fleeing
-
-function Bubble() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0;
-    let stopped = true;
-    const w = () => window.innerWidth;
-    const h = () => window.innerHeight;
-    // Stay in the middle of the screen, where the dots are visible.
-    const bounds = () => ({ x0: w() * 0.1, x1: w() * 0.9, y0: h() * 0.12, y1: h() * 0.85 });
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const pick = () => {
-      const b = bounds();
-      return { x: rand(b.x0, b.x1), y: rand(b.y0, b.y1) };
-    };
-    let pos = pick();
-    let vel = { x: 0, y: 0 };
-    let target = pick();
-    let pointer = null;
-    let last = 0;
-
-    // A finger only counts for a moment after it last moved; a mouse counts until it leaves.
-    const onMove = (e) => (pointer = { x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", t: performance.now() });
-    const onLeave = () => (pointer = null);
-
-    const frame = (t) => {
-      const dt = Math.min(0.05, last ? (t - last) / 1000 : 0);
-      last = t;
-      const b = bounds();
-      let ax = 0;
-      let ay = 0;
-      // Wander toward a random spot; pick a new one on arrival.
-      const tx = target.x - pos.x;
-      const ty = target.y - pos.y;
-      const td = Math.hypot(tx, ty);
-      if (td < 20) target = pick();
-      else {
-        ax += (tx / td) * BUBBLE_WANDER * 2 - vel.x * 1.2;
-        ay += (ty / td) * BUBBLE_WANDER * 2 - vel.y * 1.2;
-      }
-      // Run from the pointer, with a random swerve so it never flees the same way twice.
-      if (pointer && pointer.touch && t - pointer.t > 800) pointer = null;
-      if (pointer) {
-        const dx = pos.x - pointer.x;
-        const dy = pos.y - pointer.y;
-        const d = Math.hypot(dx, dy) || 1;
-        if (d < BUBBLE_FLEE_PX) {
-          const push = (1 - d / BUBBLE_FLEE_PX) * 4200;
-          const swerve = rand(-0.6, 0.6);
-          ax += ((dx - dy * swerve) / d) * push;
-          ay += ((dy + dx * swerve) / d) * push;
-          target = pick();
-        }
-      }
-      // Soft walls: cornered, it slides along the edge instead of sticking.
-      if (pos.x < b.x0) ax += (b.x0 - pos.x) * 30;
-      if (pos.x > b.x1) ax -= (pos.x - b.x1) * 30;
-      if (pos.y < b.y0) ay += (b.y0 - pos.y) * 30;
-      if (pos.y > b.y1) ay -= (pos.y - b.y1) * 30;
-
-      vel.x += ax * dt;
-      vel.y += ay * dt;
-      const sp = Math.hypot(vel.x, vel.y);
-      if (sp > BUBBLE_MAX) {
-        vel.x *= BUBBLE_MAX / sp;
-        vel.y *= BUBBLE_MAX / sp;
-      }
-      pos.x = Math.max(0, Math.min(w(), pos.x + vel.x * dt));
-      pos.y = Math.max(0, Math.min(h(), pos.y + vel.y * dt));
-      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-      raf = requestAnimationFrame(frame);
-    };
-
-    const start = () => {
-      if (!stopped) return;
-      stopped = false;
-      el.style.visibility = "visible";
-      last = 0;
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
-      raf = requestAnimationFrame(frame);
-    };
-    const stop = () => {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-    };
-    const sync = () => (motion.matches ? stop() : start());
-    sync();
-    motion.addEventListener("change", sync);
-    return () => {
-      motion.removeEventListener("change", sync);
-      stop();
-    };
-  }, []);
-  return <div className="bubble" ref={ref} aria-hidden="true" />;
-}
-
 // ---- Root ---------------------------------------------------------------
 
 export default function PersonalWebsite() {
@@ -1253,7 +1150,6 @@ export default function PersonalWebsite() {
 
   return (
     <div className="site">
-      <Bubble />
       {/* The page content; this is what stretches on overscroll. */}
       <main className="stretch" ref={contentRef}>
         <Hero
