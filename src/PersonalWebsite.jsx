@@ -99,7 +99,7 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "An open-source live wallpaper player for Windows 10 and 11. So far it comes with the Inside the Machine, Koi Pond and Vinyl wallpapers. Feel free to add your own or contribute. gitwall is written in Rust, primarily to keep resource usage low, so keep that in mind when contributing. The whole thing is a 2 MB download with no installer.",
+      "An open-source live wallpaper player for Windows 10 and 11. So far it comes with the Inside the Machine, Koi Pond and Vinyl wallpapers. Feel free to add your own or contribute. gitwall is written in Rust, primarily to keep resource usage low, so keep that in mind when contributing. Check out gitwall v0.1.4.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
