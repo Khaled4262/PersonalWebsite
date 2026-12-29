@@ -1,5 +1,5 @@
-/* The site's look: Neobrutalism, in two colour sets that the button on the
-   identity card's back switches between (PALETTES in PersonalWebsite.jsx):
+/* The site's look: Neobrutalism, in two colour sets (PALETTES in
+   PersonalWebsite.jsx; the button that switches between them is hidden for now):
    - "mono", where every visit starts: black and white only
    - "color": flat, saturated blocks (the last section of this file)
    Loaded after PersonalWebsite.css, which has the layout. Every selector starts
@@ -65,18 +65,6 @@
   -webkit-mask-image: none;
   mask-image: none;
 }
-/* The bubble becomes a flat ball. */
-:root[data-palette] .bubble {
-  left: -13px;
-  top: -13px;
-  width: 26px;
-  height: 26px;
-  box-sizing: border-box;
-  border: var(--nb-line);
-  background: var(--w);
-  box-shadow: 4px 4px 0 var(--k);
-}
-
 /* ---- Type: chunky display headings, sturdier body text ---- */
 :root[data-palette] .site { font-weight: 500; }
 :root[data-palette] .site .section-title {
@@ -280,7 +268,7 @@
   --nb-b: #c6ff00;
   --nb-c: #5ccbff;
 }
-:root[data-palette="color"] :is(.bubble, .section-title .wall, .toggle-knob) { background: var(--nb-lead); }
+:root[data-palette="color"] :is(.section-title .wall, .toggle-knob) { background: var(--nb-lead); }
 :root[data-palette="color"] :is(.tl-label .wall, .id-front) { background: var(--nb-a); }
 :root[data-palette="color"] .id-back { background: var(--nb-b); }
 :root[data-palette="color"] .neo-sticker-face { fill: var(--nb-b); }
@@ -292,7 +280,7 @@
 :root[data-palette="color"] .site .link-row .icon-link:nth-child(3n) { background: var(--nb-c); }
 :root[data-palette="color"] .site .link-row .icon-link:nth-child(3n + 4) { background: var(--nb-b); }
 :root[data-palette="color"] .site .link-row .resume-link { background: var(--nb-lead); }
-:root[data-palette="color"] .site .project-link { background: var(--nb-a); }
+:root[data-palette="color"] .site :is(.project-link, .project-action) { background: var(--nb-a); }
 :root[data-palette="color"] .site .chess-link { background: var(--nb-c); }
 :root[data-palette="color"] .site .palette-btn { background: var(--nb-lead); }
 /* A solid blue ring, so it can't be mistaken for a border. */
