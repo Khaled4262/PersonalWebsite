@@ -99,7 +99,7 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "An open-source live wallpaper player for Windows 10 and 11. It plays shaders, web pages, videos and pictures behind your desktop icons, and each monitor can have its own. It's 2 MB with no installer, comes with 3 wallpapers, and pauses on battery or when an app is full screen.",
+      "An open-source live wallpaper player for Windows 10 and 11. So far it comes with the Inside the Machine, Koi Pond and Vinyl wallpapers. Feel free to add your own or contribute. gitwall is written in Rust, primarily to keep resource usage low, so keep that in mind when contributing. The whole thing is a 2 MB download with no installer.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
@@ -112,7 +112,7 @@ const PROJECTS = [
     accentDeep: "#6b3fd4",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
-      "Checks if a network connection is an attack and shows you why. 100 decision trees vote, and a second model checks if it looks like normal traffic. On 22,544 test connections from the NSL-KDD dataset, it caught 91.8% of attacks (60.8% with the trees alone) and wrongly flagged 9.1% of normal traffic.",
+      "Is this connection an attack? NADTFE tells you, and shows you why. 100 decision trees vote on it, then a second model steps in to catch attacks they miss. That took it from 60.8% to 91.8% of attacks caught, on 22,544 test connections it was never trained on, with 9.1% of normal traffic flagged by mistake. Open the live demo and try to fool it.",
     tech: ["Machine Learning", "Python", "scikit-learn", "FastAPI", "React", "Docker"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
     action: { label: "Live demo", url: "https://nadtfe.khaledaltamimi.com/" },
@@ -132,7 +132,7 @@ const PROJECTS = [
     accentDeep: "#b04a0c",
     full: "Secure grading platform",
     summary:
-      "A grading app for students, teachers and admins, built by a team of 4. I led the front end. Its security controls cover 9 CWEs: 5 wrong passwords lock the login for 30 seconds, 15 minutes of inactivity logs you out, and students can only see their own grades.",
+      "A grading app where security came first. Our team of 4 picked 9 of the weaknesses attackers love, like SQL injection, brute force and stolen passwords, and built a defense for every one. I led the front end, with a different experience for students, teachers and admins.",
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
     shot: { file: "gradevault", sizes: [640, 1280], w: 1280, h: 592, alt: "GradeVault's admin panel listing users with their roles and status" },
@@ -144,7 +144,7 @@ const PROJECTS = [
     accentDeep: "#0a7a48",
     full: "GitHub-style habit tracker with streaks and a browser extension",
     summary:
-      "A GitHub contribution graph for your health. Hold the square to lock in your day, build streaks and see your last 12 months in one place. It also tracks your bench press and deadlift PRs. Works as a web app or a Chrome/Edge extension, with no account, and your data stays in your browser.",
+      "A GitHub contribution graph for a habit you want to track. Hold the square to lock in your day, build streaks and see your last 12 months. It also tracks your PRs. Includes a drill sergeant that runs all year round to show you it can be done. Works as a web app or a Chrome/Edge extension, and your data stays in your browser.",
     tech: ["React", "JavaScript", "Browser Extension"],
     link: "https://github.com/Khaled4262/githealth",
     shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
