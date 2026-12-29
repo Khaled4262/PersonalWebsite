@@ -99,7 +99,7 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "A free live wallpaper player for Windows 10 and 11. It plays shaders, animated scenes, web pages, videos and pictures behind the desktop icons, a different one on each monitor if you like. Three wallpapers come built in: koi that swim away from your mouse, a motherboard that reacts to your PC's load, and a record player that shows the song playing. It pauses itself behind full-screen apps and on battery, and web wallpapers stay offline until you allow them. A 2 MB portable download with no installer.",
+      "An open-source live wallpaper player for Windows 10 and 11. So far it comes with the Inside the Machine, Koi Pond and Vinyl wallpapers. Feel free to add your own or contribute. gitwall is written in Rust, primarily to keep resource usage low, so keep that in mind when contributing. Check out gitwall v0.1.4.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
@@ -112,7 +112,7 @@ const PROJECTS = [
     accentDeep: "#6b3fd4",
     full: "Network Anomaly Detection & Threat Forecasting Engine",
     summary:
-      "Decides whether a network connection is an attack, and shows how it got there. 100 decision trees vote on whether it looks like an attack they know, and a second check asks whether it looks like normal traffic at all, so new kinds of attack can still raise the alarm. Together they caught 91.8% of the attacks in the NSL-KDD test set, up from 60.8% with the trees alone, while flagging 9.1% of normal traffic. In the live demo you can follow every tree's path, or change any value and score the connection again.",
+      "Is this connection an attack? NADTFE tells you, and shows you why. 100 decision trees vote on it, then a second model steps in to catch attacks they miss. That took it from 60.8% to 91.8% of attacks caught, on 22,544 test connections it was never trained on, with 9.1% of normal traffic flagged by mistake. Open the live demo and try to fool it.",
     tech: ["Machine Learning", "Python", "scikit-learn", "FastAPI", "React", "Docker"],
     link: "https://github.com/Khaled4262/Network-Anomaly-Detection-and-Threat-Forecasting-Engine",
     action: { label: "Live demo", url: "https://nadtfe.khaledaltamimi.com/" },
@@ -130,9 +130,9 @@ const PROJECTS = [
     name: "GradeVault",
     accent: "#ffc09c",
     accentDeep: "#b04a0c",
-    full: "Secure grading platform.",
+    full: "Secure grading platform",
     summary:
-      "A React frontend built around CWE-mapped controls — brute-force lockout, role-based access, and session timeout.",
+      "A grading app where security came first. Our team of 4 picked 9 of the weaknesses attackers love, like SQL injection, brute force and stolen passwords, and built a defense for every one. I led the front end, with a different experience for students, teachers and admins.",
     tech: ["React", "RBAC", "Session security"],
     link: "https://github.com/Khaled4262/grade-management-app",
     shot: { file: "gradevault", sizes: [640, 1280], w: 1280, h: 592, alt: "GradeVault's admin panel listing users with their roles and status" },
@@ -144,7 +144,7 @@ const PROJECTS = [
     accentDeep: "#0a7a48",
     full: "GitHub-style habit tracker with streaks and a browser extension",
     summary:
-      "A GitHub-style contribution graph for daily health habits — click a square to lock in the day, build streaks, and watch a year of consistency take shape. Ships as a web app and a matching Chrome/Edge extension.",
+      "A GitHub contribution graph for a habit you want to track. Hold the square to lock in your day, build streaks and see your last 12 months. It also tracks your PRs. Includes a drill sergeant that runs all year round to show you it can be done. Works as a web app or a Chrome/Edge extension, and your data stays in your browser.",
     tech: ["React", "JavaScript", "Browser Extension"],
     link: "https://github.com/Khaled4262/githealth",
     shot: { file: "githealth", themed: true, sizes: [640, 1040], w: 1040, h: 848, alt: "githealth dashboard with a streak, weekly check-ins and a year of habit squares" },
