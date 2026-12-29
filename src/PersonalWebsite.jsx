@@ -99,7 +99,7 @@ const PROJECTS = [
     accentDeep: "#0b6bbd",
     full: "Live wallpaper player for Windows",
     summary:
-      "A free live wallpaper player for Windows 10 and 11. It plays shaders, animated scenes, web pages, videos and pictures behind the desktop icons, a different one on each monitor if you like. Three wallpapers come built in: koi that swim away from your mouse, a motherboard that reacts to your PC's load, and a record player that shows the song playing. It pauses itself behind full-screen apps and on battery, and web wallpapers stay offline until you allow them. A 2 MB portable download with no installer.",
+      "An open-source live wallpaper player for Windows 10 and 11. It plays shaders, animated scenes, web pages, videos and pictures behind the desktop icons, a different one on each monitor if you like. Three wallpapers come built in: koi that swim away from your mouse, a motherboard that reacts to your PC's load, and a record player that shows the song playing. It pauses itself behind full-screen apps and on battery, and web wallpapers stay offline until you allow them. A 2 MB portable download with no installer.",
     tech: ["Rust", "wgpu", "WGSL shaders", "WebView2"],
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
