@@ -90,7 +90,6 @@ const WORK = {
 
 // accent: the pastel its row turns in the directory; accentDeep: the same on white.
 // action: optional; a second, labelled link beside the GitHub button.
-// soon: not out yet; its dialog says "Coming Soon!" and needs no other details.
 const PROJECTS = [
   {
     id: "gitwall",
@@ -123,7 +122,12 @@ const PROJECTS = [
     name: "Iron Archive",
     accent: "#ffe08a",
     accentDeep: "#8a6400",
-    soon: true,
+    full: "Offline gym tracker that reads your workout notes",
+    summary:
+      "I log my workouts in my notes app, so I built a tracker around that. I can paste in a single workout or a whole year's worth and see how each lift has progressed, how often I hit PRs, and how many sets I've done per muscle. If it can't read a line, it asks me instead of guessing. Iron Archive works offline, and keeps your data in your browser. Try it if you're tired of overcomplicated gym tracker apps.",
+    tech: ["React", "TypeScript", "IndexedDB", "Tailwind CSS"],
+    link: "https://github.com/Khaled4262/IronArchive",
+    shot: { file: "iron-archive", themed: true, sizes: [640, 1280], w: 1280, h: 860, alt: "Iron Archive's home screen: lift targets with the reached one crossed out in chalk, and sets per muscle for the week and the year" },
   },
   {
     id: "gradevault",
@@ -798,13 +802,13 @@ function ProjectDialog({ p, onClose }) {
         <div className="project-dialog-head">
           <div>
             <h3 id={titleId}>{p.name}</h3>
-            {p.full && <p className="project-full">{num(p.full)}</p>}
+            <p className="project-full">{num(p.full)}</p>
           </div>
           <button type="button" className="icon-link project-close" aria-label="Close" onClick={(e) => e.currentTarget.closest("dialog").close()}>
             <X size={20} strokeWidth={2.4} />
           </button>
         </div>
-        {p.soon ? <p className="project-soon">Coming Soon!</p> : <ProjectDetails p={p} />}
+        <ProjectDetails p={p} />
       </div>
     </dialog>
   );
