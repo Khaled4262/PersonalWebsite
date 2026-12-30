@@ -296,7 +296,7 @@ function ThemeToggle({ theme, onToggle, label }) {
   );
 }
 
-// ---- Card back: local time and live chess rating ---------------------------
+// ---- Card back: local time, visits and live chess rating -------------------
 
 function useHomeTime() {
   const format = () =>
@@ -320,6 +320,50 @@ function LocalTime() {
     <div className="id-time">
       <span className="id-time-label">My local time</span>
       <span className="id-time-value">{num(time)}</span>
+    </div>
+  );
+}
+
+// The total number of visits, from api/visits.js. A visit is counted once per
+// browser tab, so reloading doesn't add to it; the flag for that stays in the
+// tab (sessionStorage). Until the number is in, or if it can't be loaded, there
+// is no box.
+const VISITS_URL = "/api/visits";
+const COUNTED_KEY = "visit-counted";
+
+function wasCounted() {
+  try {
+    return sessionStorage.getItem(COUNTED_KEY) !== null;
+  } catch {
+    return false; // storage is blocked
+  }
+}
+
+function markCounted() {
+  try {
+    sessionStorage.setItem(COUNTED_KEY, "1");
+  } catch {
+    // storage is blocked: a reload counts again
+  }
+}
+
+function Visits() {
+  const [visits, setVisits] = useState(null);
+  useEffect(() => {
+    fetch(VISITS_URL, { method: wasCounted() ? "GET" : "POST", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!Number.isFinite(d?.visits)) return;
+        markCounted();
+        setVisits(d.visits);
+      })
+      .catch(() => {});
+  }, []);
+  if (visits === null) return null;
+  return (
+    <div className="id-time id-visits">
+      <span className="id-time-label">Visits</span>
+      <span className="id-time-value">{num(visits.toLocaleString("en-US"))}</span>
     </div>
   );
 }
@@ -558,7 +602,7 @@ function HeroLinks() {
 }
 
 // The identity card flips over to an ID-badge back with a QR code of the site,
-// the local time and the Chess.com button. Click the
+// the local time, the visit count and the Chess.com button. Click the
 // flip icon in its corner, or double-click (double-tap on a phone) anywhere on it.
 const FLIP_GAP_MS = 600; // a double-click on the icon flips once, not there and back
 
@@ -648,7 +692,10 @@ function Hero({ theme, onToggleTheme, palette, onPickPalette }) {
           <div className="id-face id-back" inert={!flipped}>
             <img className="id-qr" src="/qr.svg" alt="QR code linking to khaledaltamimi.com" width="132" height="132" />
             <div className="id-back-side">
-              <LocalTime />
+              <div className="id-stats">
+                <LocalTime />
+                <Visits />
+              </div>
               <div className="id-back-actions">
                 {SHOW_PALETTE_BUTTON && <PaletteButton palette={palette} onPick={onPickPalette} />}
                 <ChessButton />

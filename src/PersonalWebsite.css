@@ -142,9 +142,10 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-/* Back: the QR code on the left; the local time and the Chess.com button beside it. */
+/* Back: the QR code on the left; the local time, the visits and the Chess.com button beside it. */
 .id-back { transform: rotateY(180deg); flex-direction: row; justify-content: flex-start; gap: 24px; text-align: left; }
 .id-back-side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.id-stats { display: flex; flex-wrap: wrap; gap: 14px; }
 .id-time { display: grid; gap: 2px; }
 .id-time-label {
   font-family: 'Space Mono', monospace;
@@ -174,6 +175,14 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; }
+/* Phones: the visits go under the time. The height is held for them, so the
+   card doesn't grow when the number arrives. */
+@media (max-width: 480px) {
+  .id-back-side, .id-stats { gap: 8px; }
+}
+@media (max-width: 460px) {
+  .id-back-side { min-height: 177px; justify-content: center; }
+}
 /* Phones: a slightly smaller QR code, to leave room for the buttons beside it. */
 @media (max-width: 400px) {
   .id-back { gap: 16px; }

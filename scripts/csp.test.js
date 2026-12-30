@@ -65,6 +65,8 @@ describe('the built page in Chrome', () => {
     .join('\n')
   const chessUp = { status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ chess_rapid: { last: { rating: 1234 } } }) }
 
+  const visitsUp = { status: 200, contentType: 'application/json', body: '{"visits":1205}' }
+
   // Every outside address the page is expected to use. The page may ask for
   // nothing else, even where the policy would let it.
   const OUTSIDE = ['https://api.chess.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com']
@@ -82,10 +84,10 @@ describe('the built page in Chrome', () => {
 
   // Opens the page and uses it: flips the card, hovers the Chess.com button and
   // opens each project. chess: the answer to the rating request, or null for no
-  // connection. change(path, text): alters a built file on its way to the browser.
-  async function visit({ chess = chessUp, change = (path, text) => text } = {}) {
+  // connection. visits: the answer to the visit count. change(path, text): alters a built file on its way to the browser.
+  async function visit({ chess = chessUp, visits = visitsUp, change = (path, text) => text } = {}) {
     const page = await browser.newPage()
-    const seen = { page, outside: new Set(), violations: [], errors: [] }
+    const seen = { page, outside: new Set(), counting: [], violations: [], errors: [] }
     page.on('pageerror', (e) => seen.errors.push(e.message))
     await page.exposeFunction('reportViolation', (v) => seen.violations.push(v))
     await page.evaluateOnNewDocument(() => {
@@ -101,6 +103,10 @@ describe('the built page in Chrome', () => {
         if (url.origin === 'https://fonts.gstatic.com') return request.respond({ status: 404, headers: CORS })
         if (url.origin === 'https://api.chess.com' && chess) return request.respond(chess)
         return request.abort('connectionfailed')
+      }
+      if (url.pathname === '/api/visits') {
+        seen.counting.push(request.method())
+        return request.respond({ ...visits, headers })
       }
       const path = url.pathname === '/' ? '/index.html' : url.pathname
       try {
@@ -141,6 +147,25 @@ describe('the built page in Chrome', () => {
     assert.deepEqual(errors, [])
     assert.deepEqual([...outside].sort(), OUTSIDE)
     await page.waitForSelector('.chess-link[aria-label="Chess.com, rapid rating 1234"]')
+    await page.close()
+  })
+
+  test('shows the visits, and counts a reload only once', async () => {
+    const { page, counting } = await visit()
+    const shown = () => page.waitForSelector('.id-visits').then((el) => el.$$eval('.visually-hidden', (all) => all.map((n) => n.textContent)))
+    assert.deepEqual(await shown(), ['1', '205'])
+    await page.reload()
+    assert.deepEqual(await shown(), ['1', '205'])
+    assert.deepEqual(counting, ['POST', 'GET'])
+    await page.close()
+  })
+
+  test('leaves the visits out when they are unavailable', async () => {
+    const { page, violations, errors } = await visit({ visits: { status: 503, contentType: 'application/json', body: '{}' } })
+    assert.deepEqual(violations, [])
+    assert.deepEqual(errors, [])
+    assert.equal(await page.$('.id-visits'), null)
+    assert.notEqual(await page.$('.id-time'), null)
     await page.close()
   })
 
