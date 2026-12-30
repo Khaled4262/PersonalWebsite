@@ -124,7 +124,7 @@ const PROJECTS = [
     accentDeep: "#8a6400",
     full: "Offline gym tracker that reads your workout notes",
     summary:
-      "Keep writing your workouts in your notes app. Paste in a day or a whole year, and Iron Archive turns it into sessions, PRs and stats. If it can't read a line, it asks you instead of guessing. No account, no tracking, works offline, and your data stays in your browser.",
+      "I log my workouts in my notes app, so I built a tracker around that. I can paste in a single workout or a whole year's worth and see how each lift has progressed, how often I hit PRs, and how many sets I've done per muscle. If it can't read a line, it asks me instead of guessing. Iron Archive works offline, and keeps your data in your browser. Try it if you're tired of overcomplicated gym tracker apps.",
     tech: ["React", "TypeScript", "IndexedDB", "Tailwind CSS"],
     link: "https://github.com/Khaled4262/IronArchive",
     shot: { file: "iron-archive", themed: true, sizes: [640, 1280], w: 1280, h: 860, alt: "Iron Archive's home screen: lift targets with the reached one crossed out in chalk, and sets per muscle for the week and the year" },
