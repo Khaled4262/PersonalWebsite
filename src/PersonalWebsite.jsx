@@ -368,102 +368,6 @@ function Visits() {
   );
 }
 
-// ---- Capture sound ---------------------------------------------------------
-// The Chess.com capture sound (public/sounds/capture.mp3), played with Web
-// Audio when the Chess.com button is hovered. The file is self-hosted, so the
-// CSP needs nothing new (connect-src 'self' covers the fetch). It is decoded
-// once, the first time the audio is unlocked. Browsers only allow sound after
-// the visitor has clicked, tapped or typed somewhere on the page, so until
-// then hovering is silent. If the file can't be loaded, a synthesized wooden
-// "clack" (captureSound below) plays instead.
-const CAPTURE_URL = "/sounds/capture.mp3";
-let audioCtx = null;
-let captureBuffer = null; // decoded file, or null until it is ready
-let captureLoad = null; // the pending fetch/decode, so it only happens once
-
-function loadCapture() {
-  if (captureLoad || !audioCtx) return captureLoad;
-  captureLoad = fetch(CAPTURE_URL)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-    .then((data) => audioCtx.decodeAudioData(data))
-    .then((buf) => (captureBuffer = buf))
-    .catch(() => null);
-  return captureLoad;
-}
-
-function unlockAudio() {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-  loadCapture();
-}
-
-if (typeof window !== "undefined") {
-  const once = () => {
-    unlockAudio();
-    ["pointerdown", "keydown"].forEach((t) => window.removeEventListener(t, once, true));
-  };
-  ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, once, true));
-}
-
-function playCaptureFile(ctx) {
-  const src = ctx.createBufferSource();
-  src.buffer = captureBuffer;
-  src.connect(ctx.destination);
-  src.start();
-}
-
-// Fallback: schedules a synthesized capture sound on any audio context.
-function captureSound(ctx, at = ctx.currentTime) {
-  const out = ctx.createGain();
-  out.gain.value = 0.32;
-  out.connect(ctx.destination);
-  const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.06), ctx.sampleRate);
-  const data = noise.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-
-  const hit = (t, level, pitch) => {
-    // the click: noise through a band-pass, gone in ~40ms
-    const src = ctx.createBufferSource();
-    src.buffer = noise;
-    const band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = 2400;
-    band.Q.value = 1.1;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(level, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-    src.connect(band).connect(g).connect(out);
-    src.start(t);
-    // the body: a short triangle knock that drops in pitch
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(pitch, t);
-    osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, t + 0.07);
-    const og = ctx.createGain();
-    og.gain.setValueAtTime(level * 0.9, t);
-    og.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-    osc.connect(og).connect(out);
-    osc.start(t);
-    osc.stop(t + 0.1);
-  };
-  hit(at, 1, 420); // the capturing piece lands
-  hit(at + 0.05, 0.55, 300); // and knocks the captured one
-}
-
-// fromTap: called inside a tap, which is allowed to wake the audio up first.
-function playCapture(fromTap = false) {
-  if (fromTap) unlockAudio();
-  if (!audioCtx) return;
-  const play = () => (captureBuffer ? playCaptureFile(audioCtx) : captureSound(audioCtx));
-  // the file is still loading: wait for it (a few ms) rather than play the fallback
-  const ready = () => (captureBuffer ? Promise.resolve() : loadCapture() || Promise.resolve());
-  if (audioCtx.state === "running") return void ready().then(play);
-  if (fromTap) audioCtx.resume().then(ready).then(play).catch(() => {});
-  // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
-}
-
 // The Chess.com button: a pawn and the live rapid rating (or just "Chess.com"
 // if the rating can't be loaded).
 // The rating is fetched fresh (no browser cache) when the page loads and
@@ -502,11 +406,7 @@ function ChessButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={rating ? `Chess.com, rapid rating ${rating}` : "Chess.com"}
-      onPointerEnter={(e) => {
-        refresh();
-        if (e.pointerType === "mouse") playCapture();
-      }}
-      onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
+      onPointerEnter={refresh}
       onFocus={refresh}
     >
       <ChessPawn size={20} />

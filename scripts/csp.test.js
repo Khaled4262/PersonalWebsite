@@ -25,7 +25,7 @@ describe('the build check', () => {
     'links elsewhere': ['/index.html', '<a href="https://github.com/x">x</a>'],
     'JSON-LD': ['/index.html', '<script type="application/ld+json">{}</script>'],
     'Chess.com': ['/a.js', 'const u = `https://api.chess.com/pub/player/x/stats`; function f() { fetch(u, {}) }'],
-    'own file': ['/a.js', 'fetch("/sounds/capture.mp3")'],
+    'own file': ['/a.js', 'fetch("/data/stats.json")'],
   }
   for (const [name, [path, content]] of Object.entries(allowed)) {
     test(`allows: ${name}`, () => assert.deepEqual(check(path, content), []))
@@ -58,7 +58,7 @@ describe('the build check', () => {
 })
 
 describe('the built page in Chrome', () => {
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' }
   const CORS = { 'access-control-allow-origin': '*' }
   const FONTS = ['Unbounded', 'Manrope', 'Space Mono']
     .map((family, i) => `@font-face { font-family: "${family}"; font-weight: 400 900; src: url(https://fonts.gstatic.com/s/${i}.woff2) format("woff2"); }`)
