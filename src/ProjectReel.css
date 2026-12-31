@@ -1,0 +1,195 @@
+/* A project's reel (ProjectReel.jsx): the popup's two columns, the iPhone and
+   Cinema view. Only a project with a reel gets any of this. Colours come from
+   neobrutalism.css, except the phone's own metal and glass. */
+
+/* ---- The popup ---- */
+.project-dialog.has-reel { width: min(730px, 100vw - 32px); }
+.project-media {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(14px, 3vw, 26px);
+  margin-bottom: 6px;
+}
+/* The bottom margin is the height of the link under the phone, so the
+   screenshot lines up with the middle of the phone itself. */
+:root[data-palette] .project-media .project-shot { width: 100%; max-width: min(100%, 45dvh); margin: 0 0 48px; }
+
+.reel {
+  container-type: inline-size;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.reel-stage { position: relative; width: min(78cqw, 18.5dvh, 162px); aspect-ratio: 0.49; }
+.reel-stage > .phone { position: absolute; inset: 0; }
+
+/* The phone's click area. It stays put while the phone lifts, so the hover can't flicker. */
+.reel-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: 17% / 8.33%;
+  background: none;
+  cursor: pointer;
+}
+.reel-link {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:root[data-palette] .site .reel-link:focus-visible { outline-offset: -3px; }
+.reel-link:active { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- The iPhone ----
+   Everything is a share of the phone's width, so it is the same phone at any size. */
+.phone {
+  --bezel: 1.7%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.49;
+  border-radius: 17% / 8.33%;
+  background: linear-gradient(105deg, #a9a49c, #6d6963 22%, #8f8a83 50%, #5d5a55 78%, #9b968e);
+  box-shadow: var(--phone-shadow, 4px) var(--phone-shadow, 4px) 0 var(--k);
+}
+.phone::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--bezel) * 0.49) var(--bezel);
+  border-radius: 15.8% / 7.6%;
+  background: #000;
+}
+.phone-glass {
+  position: absolute;
+  inset: 1.9% 3.9%;
+  border-radius: 14% / 6.6%;
+  background: #0d0d10;
+}
+.phone-island {
+  position: absolute;
+  top: 1.7%;
+  left: 50%;
+  width: 29%;
+  aspect-ratio: 3.4;
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+/* The camera: a dark lens with a small blue glint. */
+.phone-island::after {
+  content: "";
+  position: absolute;
+  top: 24%;
+  right: 9%;
+  height: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #4a62a0 0 14%, #16203c 32%, #0a0d18 62%, #1b1c22 66%);
+}
+.phone-button { position: absolute; width: 1.8%; background: #77736c; }
+.phone-button.is-action { left: -1.4%; top: 16.5%; height: 3.6%; border-radius: 2px 0 0 2px; }
+.phone-button.is-volume-up { left: -1.4%; top: 23%; height: 7%; border-radius: 2px 0 0 2px; }
+.phone-button.is-volume-down { left: -1.4%; top: 31.5%; height: 7%; border-radius: 2px 0 0 2px; }
+.phone-button.is-power { right: -1.4%; top: 25.5%; height: 11%; border-radius: 0 2px 2px 0; }
+/* 9:16 inside a taller box: it fits the width and clears the island and the corners. */
+.phone-media {
+  position: absolute;
+  top: 6%;
+  left: 4%;
+  width: 92%;
+  height: 88%;
+  object-fit: contain;
+}
+
+/* ---- The dialog, in place ---- */
+.reel-cinema:not(:modal) {
+  position: static;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+.reel-cinema:not(:modal) > :is(.reel-close, .reel-title) { display: none; }
+.reel-cinema:not(:modal) .phone { transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ---- Cinema view: always dark, whatever the theme ---- */
+.reel-cinema:modal {
+  --k: #fff;
+  --w: #000;
+  --phone-shadow: 6px;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  overflow: hidden;
+}
+.reel-cinema::backdrop { background: rgba(6, 6, 9, 0.84); backdrop-filter: blur(8px); }
+.reel-cinema:modal .phone { width: min(76vw, 38dvh, 380px); }
+.reel-title { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+:root[data-palette] .site .reel-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: var(--k);
+  border-radius: 50%;
+  cursor: pointer;
+}
+:root[data-palette="mono"] .site .reel-cinema:modal :focus-visible { outline-color: #fff; }
+:root[data-palette="color"] .site .reel-cinema:modal :focus-visible { outline-color: #7f95ff; }
+
+@media (hover: hover) {
+  .reel-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .reel-open:hover + .reel-cinema:not(:modal) .phone { transform: translateY(-5px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reel-cinema:modal .phone { animation: cinema-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .reel-cinema:modal::backdrop { animation: cinema-dim 0.25s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-cinema:not(:modal) .phone { transition: none; }
+}
+@keyframes cinema-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } }
+@keyframes cinema-dim { from { opacity: 0; } }
+
+/* ---- Phones ---- */
+@media (max-width: 540px) {
+  .project-media { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-palette] .has-reel :is(.project-dialog-head, .project-details) { padding-left: 15px; padding-right: 15px; }
+  .reel-stage { width: min(85cqw, 17dvh); }
+  .reel-link { font-size: 12px; }
+}

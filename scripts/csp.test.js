@@ -58,7 +58,7 @@ describe('the build check', () => {
 })
 
 describe('the built page in Chrome', () => {
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' }
   const CORS = { 'access-control-allow-origin': '*' }
   const FONTS = ['Unbounded', 'Manrope', 'Space Mono']
     .map((family, i) => `@font-face { font-family: "${family}"; font-weight: 400 900; src: url(https://fonts.gstatic.com/s/${i}.woff2) format("woff2"); }`)
@@ -166,6 +166,39 @@ describe('the built page in Chrome', () => {
     assert.deepEqual(errors, [])
     assert.equal(await page.$('.id-visits'), null)
     assert.notEqual(await page.$('.id-time'), null)
+    await page.close()
+  })
+
+  test('plays the reel in the popup and in Cinema view', async () => {
+    const { page, violations, errors } = await visit()
+    const state = () => page.$eval('.reel video', (v) => ({ at: v.currentTime, paused: v.paused, muted: v.muted, controls: v.controls }))
+    const until = (cinema) => page.waitForFunction((c) => document.querySelector('.reel video').controls === c, {}, cinema)
+    await page.evaluate(() => document.querySelector('.prism-row').click())
+    await page.waitForFunction(() => {
+      const v = document.querySelector('.reel video')
+      return !v.paused && v.currentTime > 0.2
+    })
+    const popup = await state()
+    assert.deepEqual({ ...popup, at: 0 }, { at: 0, paused: false, muted: true, controls: false })
+
+    await page.click('.reel-link')
+    await until(true)
+    const cinema = await state()
+    assert.deepEqual({ ...cinema, at: 0 }, { at: 0, paused: false, muted: false, controls: true })
+    assert.ok(cinema.at >= popup.at, 'plays on instead of restarting')
+
+    await page.keyboard.press('Escape')
+    await until(false)
+    const back = await state()
+    assert.deepEqual({ ...back, at: 0 }, { at: 0, paused: false, muted: true, controls: false })
+    assert.ok(back.at >= cinema.at, 'plays on instead of restarting')
+    assert.equal(await page.$eval('#project-gitwall', (d) => d.open), true)
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'reel-link')
+
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => document.querySelector('.reel video').paused)
+    assert.deepEqual(violations, [])
+    assert.deepEqual(errors, [])
     await page.close()
   })
 
