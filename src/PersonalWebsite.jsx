@@ -28,6 +28,7 @@ import { FileText, Check, Sun, Moon, CodeXml, Bot, Contrast, Palette, X } from "
 import "./PersonalWebsite.css";
 import "./neobrutalism.css";
 import Signature from "./Signature.jsx";
+import ProjectReel from "./ProjectReel.jsx";
 import { ARROW_PATH, ARROW_WIDTH, startGlassSphere } from "./glassSphere.js";
 
 function Github({ size = 20 }) {
@@ -90,6 +91,7 @@ const WORK = {
 
 // accent: the pastel its row turns in the directory; accentDeep: the same on white.
 // action: optional; a second, labelled link beside the GitHub button.
+// reel: optional; a 9:16 video, shown on an iPhone beside the screenshot.
 const PROJECTS = [
   {
     id: "gitwall",
@@ -103,6 +105,7 @@ const PROJECTS = [
     link: "https://github.com/Khaled4262/gitwall",
     action: { label: "Latest release", url: "https://github.com/Khaled4262/gitwall/releases" },
     shot: { file: "gitwall", themed: true, sizes: [640, 1280], w: 1280, h: 853, alt: "gitwall's control panel: a model of two displays playing Koi Pond and Vinyl, with the wallpapers below and Vinyl's settings beside" },
+    reel: { src: "/videos/gitwall-reel.mp4", poster: "/videos/gitwall-reel.webp", title: "GITWALL / REEL" },
   },
   {
     id: "nadtfe",
@@ -779,13 +782,13 @@ function TechTags({ tech }) {
 // a large WebP, so phones load the small one and sharp screens the large
 // one. width/height keep its space reserved before it loads. A themed shot
 // has a -light and a -dark version and shows the one matching the site.
-function ProjectShot({ shot }) {
+function ProjectShot({ shot, sizes = "(max-width: 640px) 90vw, 592px" }) {
   const img = (suffix, className) => (
     <img
       className={`project-shot${className ? ` ${className}` : ""}`}
       src={`/projects/${shot.file}${suffix}-${shot.sizes[0]}.webp`}
       srcSet={shot.sizes.map((w) => `/projects/${shot.file}${suffix}-${w}.webp ${w}w`).join(", ")}
-      sizes="(max-width: 640px) 90vw, 592px"
+      sizes={sizes}
       width={shot.w}
       height={shot.h}
       alt={shot.alt}
@@ -806,7 +809,14 @@ function ProjectShot({ shot }) {
 function ProjectDetails({ p }) {
   return (
     <div className="project-details">
-      {p.shot && <ProjectShot shot={p.shot} />}
+      {p.reel ? (
+        <div className="project-media">
+          <ProjectShot shot={p.shot} sizes="(max-width: 540px) 45vw, 400px" />
+          <ProjectReel reel={p.reel} name={p.name} />
+        </div>
+      ) : (
+        p.shot && <ProjectShot shot={p.shot} />
+      )}
       <p className="project-summary">{num(p.summary)}</p>
       <TechTags tech={p.tech} />
       <div className="project-links">
@@ -840,7 +850,7 @@ function ProjectDialog({ p, onClose }) {
     <dialog
       id={`project-${p.id}`}
       ref={cssVars({ "--tint": p.accent })}
-      className="project-dialog"
+      className={`project-dialog${p.reel ? " has-reel" : ""}`}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
