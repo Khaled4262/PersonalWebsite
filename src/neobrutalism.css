@@ -135,9 +135,9 @@
   background: var(--w);
   color: var(--k);
 }
-:root[data-palette] .id-time { padding: 6px 12px 8px; background: var(--w); }
+:root[data-palette] .id-time { padding: 4px 8px 6px; background: var(--w); }
 :root[data-palette] .id-time-label { font-weight: 700; }
-:root[data-palette] .id-time-value { font-weight: 700; font-size: 22px; }
+:root[data-palette] .id-time-value { font-weight: 700; font-size: 18px; }
 :root[data-palette] .id-qr { box-sizing: border-box; background: #fff; }
 
 /* ---- Work ---- */
@@ -238,8 +238,6 @@
   :root[data-palette] .link-row { gap: 10px; }
   :root[data-palette] .site .hero-links .resume-link { padding: 0 13px; }
   :root[data-palette] .id-back-actions { gap: 8px; }
-  :root[data-palette] .id-time { padding: 4px 8px 6px; }
-  :root[data-palette] .id-time-value { font-size: 18px; }
 }
 
 /* ---- The colour palette ----

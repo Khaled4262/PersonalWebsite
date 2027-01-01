@@ -143,22 +143,27 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
   backface-visibility: hidden;
 }
 /* Back: the QR code on the left; the local time, the visits and the Chess.com button beside it. */
-.id-back { transform: rotateY(180deg); flex-direction: row; justify-content: flex-start; gap: 24px; text-align: left; }
-.id-back-side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.id-stats { display: flex; flex-wrap: wrap; gap: 14px; }
+.id-back { container: id-back / inline-size; transform: rotateY(180deg); flex-direction: row; justify-content: flex-start; gap: 24px; text-align: left; }
+.id-back-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+/* The boxes are all one size and fill the space beside the QR code: a row where
+   the card has room, stacked where it doesn't. The visits may be missing. */
+.id-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
 .id-time { display: grid; gap: 2px; }
 .id-time-label {
   font-family: 'Space Mono', monospace;
   font-size: 11.5px;
+  line-height: 1.2;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--accent);
 }
+.site .chess-link { display: grid; gap: 2px; justify-content: stretch; justify-items: start; min-width: 0; min-height: 0; }
+.chess-link .id-time-value { display: flex; align-items: center; gap: 6px; }
 .id-time-value { font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; min-height: 1.2em; color: var(--ink); }
 .id-back-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-/* The buttons on the back are all the same fixed rectangle, narrow enough to
-   sit beside the QR code on a 320px screen: side by side where the card has
-   room, stacked on phones. Nothing in them grows or hides. */
+/* The palette button: a fixed rectangle, narrow enough to sit beside the QR
+   code on a 320px screen. */
 .site .back-btn {
   width: 124px;
   height: 44px;
@@ -175,22 +180,19 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 }
 /* QR code (links to the site), dark on white in both themes so phones can scan it. */
 .id-qr { display: block; width: 132px; height: 132px; border-radius: 10px; }
-/* Phones: the visits go under the time. The height is held for them, so the
-   card doesn't grow when the number arrives. */
-@media (max-width: 480px) {
-  .id-back-side, .id-stats { gap: 8px; }
+/* Stacked. The height is held for three boxes, so the card doesn't grow when
+   the visits arrive. The QR code is smaller, to leave room under it for the
+   flip icon, which would be on top of the boxes in the other corner. */
+@container id-back (max-width: 549px) {
+  .id-back-side { min-height: 177px; justify-content: center; gap: 8px; }
+  .id-stats { grid-auto-flow: row; grid-auto-rows: 1fr; gap: 8px; }
+  .id-qr { width: 112px; height: 112px; }
 }
-@media (max-width: 460px) {
-  .id-back-side { min-height: 177px; justify-content: center; }
-}
-/* Phones: a slightly smaller QR code, to leave room for the buttons beside it. */
 @media (max-width: 400px) {
   .id-back { gap: 16px; }
-  .id-qr { width: 120px; height: 120px; }
 }
 @media (max-width: 370px) {
   .id-back { --face-x: 18px; }
-  .id-time-value { font-size: 21px; } /* keeps times like 10:48 PM on one line */
   .id-qr { width: 108px; height: 108px; }
 }
 /* One quick half-turn wiggle on every load, starting once the
@@ -232,16 +234,13 @@ section { --pad-x: clamp(16px, 5vw, 40px); padding: 16px var(--pad-x); max-width
 @media (hover: hover) {
   .flip-btn:hover { background: var(--accent); color: var(--on-accent); }
 }
-/* Phones: tucked further into the corner, and on the back its tap area grows
-   only toward the edges, so it doesn't cover the buttons. */
+/* Phones: tucked further into the corner. */
 @media (max-width: 480px) {
   .flip-btn { right: 6px; bottom: 6px; }
-  .id-back .flip-btn::after { inset: 0 -6px -6px 0; }
 }
-/* The smallest phones: under the QR code instead, clear of the buttons. */
-@media (max-width: 370px) {
-  .id-back .flip-btn { right: auto; left: 6px; }
-  .id-back .flip-btn::after { inset: -6px; }
+/* Under the QR code when the boxes are stacked, clear of them. */
+@container id-back (max-width: 549px) {
+  .id-back .flip-btn { right: auto; left: 6px; bottom: 6px; }
 }
 .hero-eyebrow { font-size: 13.5px; color: var(--accent); margin-bottom: 10px; }
 .hero h1 { font-size: clamp(32px, 4.6vw, 46px); }
