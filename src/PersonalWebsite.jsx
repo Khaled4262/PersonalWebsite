@@ -467,8 +467,8 @@ function playCapture(fromTap = false) {
   // a plain hover before any click: the browser doesn't allow sound yet, so stay quiet
 }
 
-// The Chess.com button: a pawn and the live rapid rating (or just "Chess.com"
-// if the rating can't be loaded).
+// The Chess.com button: a box like the two above it, with a pawn and the live
+// rapid rating (or just "Chess.com" and the pawn if the rating can't be loaded).
 // The rating is fetched fresh (no browser cache) when the page loads and
 // again each time the button is hovered or focused, at most every 10s.
 const RATING_REFRESH_MS = 10000;
@@ -500,7 +500,7 @@ function ChessButton() {
 
   return (
     <a
-      className="icon-link back-btn chess-link"
+      className="icon-link id-time chess-link"
       href={CHESS_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -512,8 +512,11 @@ function ChessButton() {
       onPointerDown={(e) => e.pointerType !== "mouse" && playCapture(true)}
       onFocus={refresh}
     >
-      <ChessPawn size={20} />
-      <span aria-hidden="true">{rating ? num(`Rapid ${rating}`) : "Chess.com"}</span>
+      <span className="id-time-label" aria-hidden="true">{rating ? "Rapid" : "Chess.com"}</span>
+      <span className="id-time-value" aria-hidden="true">
+        <ChessPawn size={18} />
+        {rating && <span>{num(`${rating}`)}</span>}
+      </span>
     </a>
   );
 }
@@ -698,11 +701,13 @@ function Hero({ theme, onToggleTheme, palette, onPickPalette }) {
               <div className="id-stats">
                 <LocalTime />
                 <Visits />
-              </div>
-              <div className="id-back-actions">
-                {SHOW_PALETTE_BUTTON && <PaletteButton palette={palette} onPick={onPickPalette} />}
                 <ChessButton />
               </div>
+              {SHOW_PALETTE_BUTTON && (
+                <div className="id-back-actions">
+                  <PaletteButton palette={palette} onPick={onPickPalette} />
+                </div>
+              )}
             </div>
             <FlipButton ref={backFlipRef} onFlip={flip} />
           </div>
